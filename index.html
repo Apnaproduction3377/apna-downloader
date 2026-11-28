@@ -496,7 +496,7 @@
       <details class="settings">
         <summary>Settings — download engine</summary>
         <div class="settings-body">
-          <p>TikTok links are fetched directly through the TikWM service. Other platforms go through a cobalt-compatible processing service — you can point it at your own instance instead. Download links are short-lived, so if an old one stops working, just run the link again.</p>
+          <p>TikTok links are fetched directly through the TikWM service. Other platforms go through a cobalt-compatible processing service — you can point it at your own instance instead. YouTube links also try the Piped service when cobalt is down. Download links are short-lived, so if an old one stops working, just run the link again.</p>
           <label class="field-label" for="apiInput">API instance URL</label>
           <input id="apiInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" />
           <div class="settings-actions">
@@ -1201,6 +1201,117 @@
           "https://api.cobalt.tools/"
         ];
 
+        /* ---------- YouTube fallback: Piped API (no key, no sign-in) ---------- */
+        // Tried only after every cobalt instance fails on a YouTube link.
+        // Piped returns direct stream URLs; the app picks a combined
+        // (video+audio) mp4 stream at the selected quality.
+        var PIPED_INSTANCES = [
+          "https://pipedapi.kavin.rocks/",
+          "https://pipedapi-libre.kavin.rocks/"
+        ];
+
+        function youtubeVideoId(sourceUrl) {
+          var u = parseUrl(sourceUrl);
+          if (!u) return "";
+          var host = u.hostname.toLowerCase().replace(/^www\./, "").replace(/^m\./, "");
+          if (host === "youtu.be") {
+            var id = (u.pathname || "").replace(/^\//, "").split("/")[0];
+            return /^[A-Za-z0-9_-]{6,}$/.test(id) ? id : "";
+          }
+          if (host === "youtube.com" || host.slice(-12) === ".youtube.com" || host === "youtube-nocookie.com") {
+            var v = u.searchParams ? u.searchParams.get("v") : "";
+            if (v && /^[A-Za-z0-9_-]{6,}$/.test(v)) return v;
+            var parts = (u.pathname || "").split("/").filter(function (p) { return p; });
+            if (parts.length >= 2 && (parts[0] === "shorts" || parts[0] === "embed" || parts[0] === "live" || parts[0] === "v")) {
+              var id2 = parts[1];
+              return /^[A-Za-z0-9_-]{6,}$/.test(id2) ? id2 : "";
+            }
+          }
+          return "";
+        }
+
+        function pipedPickStream(streams, wantQ) {
+          function qNum(s) { var m = String(s.quality || "").match(/(\d+)/); return m ? parseInt(m[1], 10) : 0; }
+          var combined = streams.filter(function (s) {
+            return s && s.url && !s.videoOnly && String(s.mimeType || "").indexOf("video/mp4") !== -1;
+          });
+          if (!combined.length) combined = streams.filter(function (s) { return s && s.url && !s.videoOnly; });
+          if (!combined.length) return null;
+          combined.sort(function (a, b) { return qNum(b) - qNum(a); });
+          if (wantQ === "max") return combined[0];
+          var want = parseInt(wantQ, 10) || 720;
+          for (var i = 0; i < combined.length; i++) { if (qNum(combined[i]) === want) return combined[i]; }
+          for (var j = 0; j < combined.length; j++) { if (qNum(combined[j]) < want) return combined[j]; }
+          return combined[0];
+        }
+
+        function cleanFilename(title, ext) {
+          var t = String(title || "video").replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
+          return (t || "video") + ext;
+        }
+
+        function fetchViaPiped(sourceUrl, cobaltNotes) {
+          var videoId = youtubeVideoId(sourceUrl);
+          if (!videoId) { showCobaltFailure(sourceUrl, cobaltNotes, ""); return; }
+          var notes = cobaltNotes.slice();
+          var timedOut = false;
+
+          function finish() {
+            setLoading(false);
+            showError("Har instance se koshish ki gayi, lekin koi bhi is link ko download nahi kar saka. (" + notes.join(" · ") + ") Thodi der baad dobara koshish karein — ya link mujhe bhej do, main file nikal kar doon ga.", sourceUrl);
+          }
+
+          function attemptPiped(i) {
+            if (i >= PIPED_INSTANCES.length) { finish(); return; }
+            var base = PIPED_INSTANCES[i];
+            var host = shortHost(base);
+            var controller = ("AbortController" in window) ? new AbortController() : null;
+            var timer = controller ? setTimeout(function () { timedOut = true; controller.abort(); }, 20000) : null;
+            fetch(base + "streams/" + videoId, {
+              headers: { "Accept": "application/json" },
+              signal: controller ? controller.signal : undefined
+            }).then(function (res) {
+              if (timer) clearTimeout(timer);
+              return res.json().catch(function () { return null; });
+            }).then(function (data) {
+              if (!data || typeof data !== "object" || data.error) {
+                notes.push(host + ": " + (data && data.message ? String(data.message).slice(0, 60) : "video not found"));
+                attemptPiped(i + 1);
+                return;
+              }
+              if (selectedQuality === "audio") {
+                var audios = (data.audioStreams || []).filter(function (s) { return s && s.url; });
+                audios.sort(function (a, b) { return (b.bitrate || 0) - (a.bitrate || 0); });
+                var audio = audios[0];
+                if (!audio) { notes.push(host + ": no audio stream"); attemptPiped(i + 1); return; }
+                setLoading(false);
+                showSingle({ url: audio.url, title: data.title || "", author: data.uploader || "", thumbnail: data.thumbnailUrl || "", filename: cleanFilename(data.title, ".m4a") }, sourceUrl);
+                return;
+              }
+              var stream = pipedPickStream(data.videoStreams || [], selectedQuality);
+              if (!stream) { notes.push(host + ": no playable stream"); attemptPiped(i + 1); return; }
+              setLoading(false);
+              showSingle({ url: stream.url, title: data.title || "", author: data.uploader || "", thumbnail: data.thumbnailUrl || "", filename: cleanFilename(data.title, ".mp4") }, sourceUrl);
+            }).catch(function (err) {
+              if (timer) clearTimeout(timer);
+              notes.push(host + ": " + (timedOut ? "timed out" : "no connection"));
+              timedOut = false;
+              attemptPiped(i + 1);
+            });
+          }
+          attemptPiped(0);
+        }
+
+        function showCobaltFailure(sourceUrl, attemptNotes, firstErrorCode) {
+          var detail = attemptNotes.length ? " (" + attemptNotes.join(" · ") + ")" : "";
+          if (firstErrorCode) {
+            var m = friendlyError(firstErrorCode);
+            showError(m + detail, sourceUrl);
+          } else {
+            showError("Couldn't reach the download service on any instance (tried " + COBALT_INSTANCES.length + ")." + detail + " Connection check karo — ya app ki file (video-downloader.html) Chrome mein khol ke wahan try karo.", sourceUrl);
+          }
+        }
+
         function shortHost(u) {
           return String(u).replace(/^https?:\/\//, "").replace(/\/$/, "");
         }
@@ -1250,12 +1361,11 @@
           function attempt(i) {
             if (i >= instances.length) {
               setLoading(false);
-              var detail = attemptNotes.length ? " (" + attemptNotes.join(" · ") + ")" : "";
-              if (firstErrorCode) {
-                var m = friendlyError(firstErrorCode);
-                showError(m + detail, sourceUrl);
+              // YouTube links get one more engine before giving up: Piped.
+              if (currentPlatform && currentPlatform.id === "youtube" && youtubeVideoId(sourceUrl)) {
+                fetchViaPiped(sourceUrl, attemptNotes);
               } else {
-                showError("Couldn't reach the download service on any instance (tried " + instances.length + ")." + detail + " Connection check karo — ya app ki file (video-downloader.html) Chrome mein khol ke wahan try karo.", sourceUrl);
+                showCobaltFailure(sourceUrl, attemptNotes, firstErrorCode);
               }
               return;
             }
