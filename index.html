@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f4fa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0812" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#7c3aed" />
+    <link rel="apple-touch-icon" href="icon-512.png" />
+    <link rel="icon" href="data:," />
+    <title>APNA Downloader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f5f4fa;
+        --bg-glow-1: rgba(124, 58, 237, 0.16);
+        --bg-glow-2: rgba(217, 70, 239, 0.12);
+        --surface: #ffffff;
+        --surface-2: #efecf8;
+        --ink: #1b1430;
+        --ink-soft: #5d5570;
+        --line: #ddd5f0;
+        --accent: #7c3aed;
+        --accent-2: #c026d3;
+        --grad: linear-gradient(120deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
+        --accent-ink: #ffffff;
+        --accent-press: #6d28d9;
+        --accent-soft: #f0eafd;
+        --good: #15803d;
+        --warn-bg: #fdf0e7;
+        --warn-line: #efc9ae;
+        --warn-ink: #8a3c12;
+        --shadow: 0 18px 40px rgba(46, 16, 101, 0.13), 0 2px 8px rgba(46, 16, 101, 0.06);
+        --glow: 0 10px 26px rgba(168, 38, 211, 0.32);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0812;
+          --bg-glow-1: rgba(124, 58, 237, 0.30);
+          --bg-glow-2: rgba(236, 72, 153, 0.18);
+          --surface: #16121f;
+          --surface-2: #231b36;
+          --ink: #f5f2fc;
+          --ink-soft: #a79fc0;
+          --line: #2f2649;
+          --accent: #a78bfa;
+          --accent-2: #e879f9;
+          --accent-soft: #251b40;
+          --good: #4cc36e;
+          --warn-bg: #2e2019;
+          --warn-line: #5c3d28;
+          --warn-ink: #f0b98d;
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.4);
+          --glow: 0 10px 28px rgba(168, 38, 211, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(640px 340px at 88% -60px, var(--bg-glow-2), transparent 70%),
+          radial-gradient(720px 400px at 8% -80px, var(--bg-glow-1), transparent 70%),
+          var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.45;
+      }
+      button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .wrap { max-width: 660px; margin: 0 auto; padding: 24px 16px 48px; }
+
+      h1 {
+        font-family: "Archivo", sans-serif;
+        font-weight: 900;
+        font-size: clamp(32px, 8.5vw, 46px);
+        line-height: 1.02;
+        letter-spacing: -0.01em;
+        margin: 10px 0 8px;
+      }
+      h1 .arrow { color: var(--accent-2); }
+      .lede { color: var(--ink-soft); font-size: 16px; margin: 0 0 20px; max-width: 46ch; }
+      .lede strong { color: var(--ink); }
+
+      .platforms { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+      .platforms span {
+        font-family: "Archivo Narrow", sans-serif;
+        font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+        border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 11px; color: var(--ink-soft);
+        background: var(--surface);
+        box-shadow: 0 1px 3px rgba(27, 20, 48, 0.05);
+      }
+
+      .btn-install {
+        display: none;
+        align-items: center; gap: 7px;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 14px;
+        letter-spacing: 0.01em;
+        min-height: 42px; padding: 9px 18px; margin: 0 0 18px;
+        border: none; border-radius: 999px;
+        background: var(--grad); color: var(--accent-ink); cursor: pointer;
+        box-shadow: var(--glow);
+      }
+      .btn-install.show { display: inline-flex; }
+      .btn-install:hover { filter: brightness(1.06); }
+      .btn-install:active { transform: translateY(1px); }
+
+      .service-banner {
+        display: none; margin: 0 0 16px; padding: 13px 15px; border-radius: 12px;
+        font-size: 15px; font-weight: 600; line-height: 1.45;
+        background: var(--warn-bg); border: 1.5px solid var(--warn-line); color: var(--warn-ink);
+      }
+      .service-banner.show { display: block; }
+
+      .card {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px 18px 18px;
+        overflow: hidden;
+      }
+      .card::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: var(--grad);
+      }
+      .field-label {
+        display: block;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 13px;
+        letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 8px;
+      }
+      .link-row { display: flex; gap: 8px; }
+      .link-row input {
+        flex: 1 1 auto; min-width: 0;
+        font-size: 16px; padding: 13px 14px;
+        border: 2px solid var(--line); border-radius: 12px;
+        background: var(--bg); color: var(--ink);
+      }
+      .link-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+      .btn-paste {
+        flex: 0 0 auto;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px;
+        padding: 0 18px; min-height: 48px;
+        border: 2px solid var(--accent); border-radius: 12px;
+        background: var(--surface); color: var(--accent); cursor: pointer;
+      }
+      .btn-paste:active { transform: translateY(1px); }
+      .btn-clear-input {
+        flex: 0 0 auto; width: 48px; min-height: 48px;
+        display: none; align-items: center; justify-content: center;
+        font-size: 22px; line-height: 1; font-weight: 700;
+        border: 2px solid var(--line); border-radius: 12px;
+        background: var(--surface); color: var(--ink-soft); cursor: pointer;
+      }
+      .btn-clear-input.show { display: inline-flex; }
+      .btn-clear-input:active { transform: translateY(1px); }
+
+      .detect-row { min-height: 34px; display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+      .badge {
+        display: none; align-items: center; gap: 7px;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 14px;
+        padding: 6px 12px; border-radius: 999px; color: #fff;
+      }
+      .badge.show { display: inline-flex; }
+      .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.85); }
+      .detect-note { font-size: 14px; color: var(--good); font-weight: 600; display: none; }
+      .detect-note.show { display: inline; }
+      .detect-hint { font-size: 14px; color: var(--ink-soft); }
+
+      .link-warn {
+        display: none; margin-top: 10px; padding: 11px 13px; border-radius: 12px;
+        font-size: 14.5px; line-height: 1.45;
+        background: var(--warn-bg); border: 1.5px solid var(--warn-line); color: var(--warn-ink);
+      }
+      .link-warn.show { display: block; }
+      .link-warn strong { font-weight: 800; }
+
+      .quality-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+      .q-btn {
+        font-family: "Archivo", sans-serif; font-weight: 700; font-size: 16px;
+        min-height: 52px; padding: 8px 4px;
+        border: 2px solid var(--line); border-radius: 12px;
+        background: var(--bg); color: var(--ink); cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      }
+      .q-btn small { font-family: inherit; font-weight: 600; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); }
+      .q-btn[aria-pressed="true"] { border-color: transparent; background: var(--grad); color: var(--accent-ink); box-shadow: var(--glow); }
+      .q-btn[aria-pressed="true"] small { color: var(--accent-ink); opacity: .85; }
+      .quality-block { margin-top: 18px; }
+
+      .btn-get {
+        width: 100%; margin-top: 20px;
+        font-family: "Archivo", sans-serif; font-weight: 900; font-size: 19px; letter-spacing: 0.01em;
+        min-height: 58px; padding: 14px;
+        border: none; border-radius: 14px;
+        background: var(--grad); color: var(--accent-ink); cursor: pointer;
+        box-shadow: var(--glow);
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+      }
+      .btn-get:hover { filter: brightness(1.06); }
+      .btn-get:active { background: var(--accent-press); }
+      .btn-get:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+      .spinner {
+        width: 20px; height: 20px; border-radius: 50%;
+        border: 3px solid rgba(255,255,255,.35); border-top-color: currentColor;
+        animation: spin 0.8s linear infinite; display: none;
+      }
+      .btn-get.loading .spinner { display: block; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+      .msg {
+        display: none; margin-top: 16px; padding: 13px 15px; border-radius: 12px; font-size: 15px;
+      }
+      .msg.show { display: block; }
+      .msg.error { background: var(--warn-bg); border: 1.5px solid var(--warn-line); color: var(--warn-ink); }
+      .msg .fallback-btn {
+        display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px;
+        padding: 8px 16px; border-radius: 10px; cursor: pointer;
+        border: 2px solid currentColor; background: transparent; color: inherit;
+      }
+
+      .result { display: none; margin-top: 18px; }
+      .result.show { display: block; }
+      .result-head {
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 13px;
+        letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); margin: 0 0 8px;
+      }
+      .filename {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 14px; word-break: break-all;
+        background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px;
+      }
+      .btn-download {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        width: 100%; min-height: 58px; padding: 12px 14px;
+        font-family: "Archivo", sans-serif;
+        background: var(--grad); color: #ffffff; text-decoration: none; border: none; border-radius: 14px; cursor: pointer;
+        box-shadow: var(--glow);
+      }
+      .btn-download:hover { filter: brightness(1.06); }
+      .btn-download .btn-main { font-weight: 900; font-size: 19px; line-height: 1.2; text-align: center; }
+      .btn-download .btn-sub {
+        font-weight: 700; font-size: 13.5px; line-height: 1.3; letter-spacing: 0.01em;
+        opacity: 0.85; text-align: center; white-space: normal; overflow-wrap: break-word; max-width: 100%;
+      }
+      .btn-download:disabled { opacity: 0.55; cursor: wait; box-shadow: none; }
+      .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+      .btn-copy {
+        flex: 1; min-height: 48px; min-width: 130px;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px;
+        border: 2px solid var(--line); border-radius: 12px;
+        background: var(--surface); color: var(--ink); cursor: pointer;
+      }
+      .btn-clear-link {
+        flex: 1; min-height: 48px; min-width: 130px;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px;
+        border: 2px solid var(--line); border-radius: 12px;
+        background: var(--surface); color: var(--accent-2); cursor: pointer;
+      }
+      .result-meta { display: none; gap: 12px; margin: 0 0 12px; align-items: flex-start; }
+      .result-meta.show { display: flex; }
+      .result-thumb { width: 86px; height: 86px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); flex: 0 0 auto; }
+      .result-meta-text { flex: 1; min-width: 0; padding-top: 2px; }
+      .result-title { font-weight: 700; font-size: 15.5px; line-height: 1.35; margin: 0 0 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+      .result-author { font-size: 13.5px; color: var(--ink-soft); margin: 0; word-break: break-word; }
+
+      .caption-block { display: none; margin: 0 0 14px; }
+      .caption-block.show { display: block; }
+      .caption-text {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px 14px; font-size: 14.5px; line-height: 1.55; margin: 0 0 10px;
+        max-height: 180px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+      }
+      .btn-copy-caption {
+        width: 100%; min-height: 48px; padding: 10px 14px;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px;
+        border: 2px solid var(--accent); border-radius: 12px;
+        background: var(--accent-soft); color: var(--accent); cursor: pointer;
+      }
+      .btn-copy-caption:active { transform: translateY(1px); }
+      @media (prefers-color-scheme: dark) {
+        .btn-copy-caption { color: var(--accent-2); border-color: var(--accent-2); }
+      }
+
+      .dl-progress { display: none; margin-top: 12px; }
+      .dl-progress.show { display: block; }
+      .dl-progress-track { height: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+      .dl-progress-fill { height: 100%; width: 0%; background: var(--grad); transition: width 0.15s ease; }
+      .dl-progress-text { font-size: 13.5px; color: var(--ink-soft); margin-top: 6px; font-weight: 600; }
+      .dl-success { display: none; margin-top: 12px; padding: 11px 13px; border-radius: 12px; background: #e7f6ec; border: 1.5px solid #9fd3ab; color: #14532d; font-weight: 700; font-size: 14.5px; line-height: 1.4; }
+      .dl-success.show { display: block; }
+      @media (prefers-color-scheme: dark) {
+        .dl-success { background: #17301f; border-color: #2f6b3e; color: #a7e8b8; }
+      }
+      .item-progress { display: none; width: 100%; margin-top: 8px; }
+      .item-progress.show { display: block; }
+      .item-progress .dl-progress-track { height: 8px; }
+      .item-progress-text { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; font-weight: 600; }
+      .picker-list { display: flex; flex-direction: column; gap: 8px; }
+      .picker-item {
+        display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+        border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 8px 10px 14px;
+        background: var(--bg);
+      }
+      .picker-item .p-label { flex: 1; font-weight: 700; font-size: 15px; min-width: 0; }
+      .picker-item .p-label small { display: block; font-weight: 500; color: var(--ink-soft); font-size: 12.5px; word-break: break-all; }
+      .picker-item button.p-download, .picker-item a {
+        flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px;
+        padding: 8px 16px; border-radius: 10px; text-decoration: none; border: none; cursor: pointer;
+        background: var(--grad); color: var(--accent-ink);
+      }
+      .picker-item button.p-download:disabled { opacity: 0.55; cursor: wait; }
+
+      section.block { margin-top: 30px; }
+      .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+      h2 {
+        font-family: "Archivo", sans-serif; font-weight: 900; font-size: 21px; margin: 0; letter-spacing: -0.01em;
+      }
+      .btn-clear {
+        font-family: "Archivo", sans-serif; font-weight: 700; font-size: 14px;
+        min-height: 40px; padding: 6px 14px; border-radius: 10px; cursor: pointer;
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-soft);
+      }
+      .history-empty { color: var(--ink-soft); font-size: 15px; margin: 0; }
+      .history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+      .history-item {
+        display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 10px 10px 14px;
+        box-shadow: 0 4px 14px rgba(46, 16, 101, 0.05);
+      }
+      .history-item .h-main { flex: 1; min-width: 0; }
+      .history-item .h-name {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px; word-break: break-all; display: block;
+      }
+      .history-item .h-meta { font-size: 12.5px; color: var(--ink-soft); display: block; margin-top: 2px; }
+      .history-item button.h-download, .history-item a {
+        flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 14px;
+        padding: 8px 14px; border-radius: 10px; text-decoration: none; cursor: pointer;
+        background: var(--surface-2); color: var(--ink); border: 1.5px solid var(--line);
+      }
+      .history-item button.h-download:disabled { opacity: 0.55; cursor: wait; }
+
+      .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: step; }
+      .steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; }
+      .steps .n {
+        flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+        background: var(--grad); color: #ffffff;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 14px;
+        display: flex; align-items: center; justify-content: center; margin-top: 1px;
+      }
+
+      details.settings {
+        margin-top: 30px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 4px 18px;
+        box-shadow: 0 4px 14px rgba(46, 16, 101, 0.05);
+      }
+      details.settings summary {
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 16px;
+        cursor: pointer; padding: 14px 0; min-height: 48px; display: flex; align-items: center;
+      }
+      .settings-body { padding: 0 0 18px; }
+      .settings-body p { font-size: 14px; color: var(--ink-soft); margin: 0 0 10px; }
+      .settings-body input {
+        width: 100%; font-size: 15px; padding: 12px 13px; min-height: 48px;
+        border: 2px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      .settings-body input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+      .settings-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .settings-actions button {
+        flex: 1; min-height: 48px; min-width: 130px;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px;
+        border-radius: 12px; cursor: pointer; padding: 10px;
+      }
+      .btn-save { background: var(--grad); color: var(--accent-ink); border: 2px solid transparent; }
+      .btn-reset { background: var(--surface); color: var(--ink); border: 2px solid var(--line); }
+      .saved-note { font-size: 13.5px; color: var(--good); font-weight: 600; min-height: 20px; margin-top: 8px; }
+
+      footer { margin-top: 34px; border-top: 1.5px solid var(--line); padding-top: 16px; }
+      footer p { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 6px; }
+
+      @media (max-width: 380px) {
+        .quality-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="service-banner" id="serviceBanner" role="alert">Download service yahan se nahi khul rahi — app ki file (video-downloader.html) Chrome mein kholo, wahan chalegi.</div>
+      <h1>APNA<br />Downloader <span class="arrow">↓</span></h1>
+      <p class="lede">Paste a link, pick a quality, download. <strong>TikTok videos come without the watermark.</strong> No sign-up, no ads.</p>
+
+      <div class="platforms" aria-label="Supported platforms">
+        <span>YouTube</span><span>TikTok</span><span>Instagram</span><span>Facebook</span><span>X</span><span>Pinterest</span><span>Reddit</span><span>Vimeo</span>
+      </div>
+
+      <button class="btn-install" id="installBtn" type="button">↓ Install App</button>
+
+      <div class="card">
+        <label class="field-label" for="urlInput">Video link</label>
+        <div class="link-row">
+          <input id="urlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a video link here…" />
+          <button class="btn-clear-input" id="clearInputBtn" type="button" aria-label="Clear link — remove all pasted text" title="Clear link">×</button>
+          <button class="btn-paste" id="pasteBtn" type="button">Paste</button>
+        </div>
+
+        <div class="detect-row" aria-live="polite">
+          <span class="badge" id="platformBadge"><span class="dot"></span><span id="platformName">Link</span></span>
+          <span class="detect-note" id="detectNote">No watermark</span>
+          <span class="detect-hint" id="detectHint">The platform is detected automatically.</span>
+        </div>
+
+        <div class="link-warn" id="linkWarn" role="alert"></div>
+
+        <div class="quality-block">
+          <span class="field-label" id="qualityLabel">Quality</span>
+          <div class="quality-grid" role="group" aria-labelledby="qualityLabel">
+            <button type="button" class="q-btn" data-quality="max" aria-pressed="false">Best<small>Max quality</small></button>
+            <button type="button" class="q-btn" data-quality="1080" aria-pressed="false">1080p<small>Full HD</small></button>
+            <button type="button" class="q-btn" data-quality="720" aria-pressed="true">720p<small>HD</small></button>
+            <button type="button" class="q-btn" data-quality="480" aria-pressed="false">480p<small>SD</small></button>
+            <button type="button" class="q-btn" data-quality="360" aria-pressed="false">360p<small>Small file</small></button>
+            <button type="button" class="q-btn" data-quality="audio" aria-pressed="false">Audio<small>MP3 only</small></button>
+          </div>
+        </div>
+
+        <button class="btn-get" id="getBtn" type="button" disabled>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="getBtnText">Get Download</span>
+        </button>
+
+        <div class="msg error" id="errorBox" role="alert"></div>
+
+        <div class="result" id="resultBox" aria-live="polite">
+          <p class="result-head">✓ Ready to download</p>
+          <div class="result-meta" id="resultMeta">
+            <img class="result-thumb" id="resultThumb" alt="Video thumbnail" />
+            <div class="result-meta-text">
+              <p class="result-title" id="resultTitle"></p>
+              <p class="result-author" id="resultAuthor"></p>
+            </div>
+          </div>
+          <div class="caption-block" id="captionBlock">
+            <span class="field-label">Caption</span>
+            <p class="caption-text" id="captionText"></p>
+            <button class="btn-copy-caption" id="copyCaptionBtn" type="button">Copy caption</button>
+          </div>
+          <div id="resultSingle">
+            <p class="filename" id="resultFilename"></p>
+            <button class="btn-download" id="downloadBtn" type="button"><span class="btn-main">↓ Download</span></button>
+            <div class="dl-progress" id="dlProgress" aria-live="polite">
+              <div class="dl-progress-track"><div class="dl-progress-fill" id="dlProgressFill"></div></div>
+              <div class="dl-progress-text" id="dlProgressText">Downloading… 0%</div>
+            </div>
+            <div class="dl-success" id="dlSuccess">Download ho gaya — file Downloads folder mein hai.</div>
+            <div class="btn-row">
+              <button class="btn-copy" id="copyBtn" type="button">Copy download link</button>
+              <button class="btn-clear-link" id="clearResultBtn" type="button">Clear link ✕</button>
+            </div>
+          </div>
+          <div class="picker-list" id="pickerList"></div>
+          <div class="btn-row" id="pickerActions" style="display:none;">
+            <button class="btn-clear-link" id="clearPickerBtn" type="button">Clear link ✕ — sab remove karo</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="block" aria-labelledby="howHead">
+        <div class="block-head"><h2 id="howHead">How it works</h2></div>
+        <ol class="steps">
+          <li><span class="n">1</span><span>Copy the link of any public video — from the app's Share button or the browser address bar.</span></li>
+          <li><span class="n">2</span><span>Paste it above, choose a quality (or MP3 for audio only), and tap <strong>Get Download</strong>.</span></li>
+          <li><span class="n">3</span><span>Tap the big <strong>Download</strong> button — download isi app ke andar hoga, progress dikhega, aur file seedha Downloads folder mein save ho jayegi. Koi naya tab, koi doosra click nahi.</span></li>
+        </ol>
+      </section>
+
+      <section class="block" aria-labelledby="historyHead">
+        <div class="block-head">
+          <h2 id="historyHead">Recent downloads</h2>
+          <button class="btn-clear" id="clearHistoryBtn" type="button">Clear history</button>
+        </div>
+        <p class="history-empty" id="historyEmpty">Nothing downloaded yet — your recent files will show up here.</p>
+        <ul class="history-list" id="historyList"></ul>
+      </section>
+
+      <details class="settings">
+        <summary>Settings — download engine</summary>
+        <div class="settings-body">
+          <p>TikTok links are fetched directly through the TikWM service. Other platforms go through a cobalt-compatible processing service — you can point it at your own instance instead. Download links are short-lived, so if an old one stops working, just run the link again.</p>
+          <label class="field-label" for="apiInput">API instance URL</label>
+          <input id="apiInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <div class="settings-actions">
+            <button class="btn-save" id="saveApiBtn" type="button">Save</button>
+            <button class="btn-reset" id="resetApiBtn" type="button">Reset to default</button>
+          </div>
+          <p class="saved-note" id="savedNote"></p>
+        </div>
+      </details>
+
+      <footer>
+        <p><strong>Only public videos work.</strong> Private, deleted, or age-restricted videos can't be fetched.</p>
+        <p>Download only videos you own or have the creator's permission for — respect creators' rights and each platform's terms.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var DEFAULT_API = "https://api.cobalt.tools/";
+        var LS_API = "vd_api_url";
+        var LS_HISTORY = "vd_history";
+        var MAX_HISTORY = 20;
+
+        var urlInput = document.getElementById("urlInput");
+        var pasteBtn = document.getElementById("pasteBtn");
+        var clearInputBtn = document.getElementById("clearInputBtn");
+        var resultMeta = document.getElementById("resultMeta");
+        var resultThumb = document.getElementById("resultThumb");
+        var resultTitle = document.getElementById("resultTitle");
+        var resultAuthor = document.getElementById("resultAuthor");
+        var dlProgress = document.getElementById("dlProgress");
+        var dlProgressFill = document.getElementById("dlProgressFill");
+        var dlProgressText = document.getElementById("dlProgressText");
+        var dlSuccess = document.getElementById("dlSuccess");
+        var clearResultBtn = document.getElementById("clearResultBtn");
+        var clearPickerBtn = document.getElementById("clearPickerBtn");
+        var pickerActions = document.getElementById("pickerActions");
+        var badge = document.getElementById("platformBadge");
+        var platformName = document.getElementById("platformName");
+        var detectNote = document.getElementById("detectNote");
+        var detectHint = document.getElementById("detectHint");
+        var getBtn = document.getElementById("getBtn");
+        var getBtnText = document.getElementById("getBtnText");
+        var errorBox = document.getElementById("errorBox");
+        var resultBox = document.getElementById("resultBox");
+        var resultSingle = document.getElementById("resultSingle");
+        var resultFilename = document.getElementById("resultFilename");
+        var downloadBtn = document.getElementById("downloadBtn");
+        var copyBtn = document.getElementById("copyBtn");
+        var pickerList = document.getElementById("pickerList");
+        var historyList = document.getElementById("historyList");
+        var historyEmpty = document.getElementById("historyEmpty");
+        var clearHistoryBtn = document.getElementById("clearHistoryBtn");
+        var apiInput = document.getElementById("apiInput");
+        var saveApiBtn = document.getElementById("saveApiBtn");
+        var resetApiBtn = document.getElementById("resetApiBtn");
+        var savedNote = document.getElementById("savedNote");
+        var linkWarn = document.getElementById("linkWarn");
+        var captionBlock = document.getElementById("captionBlock");
+        var captionText = document.getElementById("captionText");
+        var copyCaptionBtn = document.getElementById("copyCaptionBtn");
+
+        var selectedQuality = "720";
+        var currentDownloadUrl = "";
+        var currentCaption = "";
+        var currentPlatform = null;
+        var linkProblem = "";   // definite "this link has no video" message; blocks download
+
+        var PROFILE_MSG = "Is link mein video nahi mili — ye profile ka link lagta hai. Video kholo, Share → Copy link karo, aur video ka link paste karo.";
+        var NOT_VIDEO_MSG = "Ye TikTok ka video link nahi lagta. Video kholo, Share → Copy link karo, aur video ka link paste karo.";
+
+        var PLATFORMS = [
+          { id: "youtube",   name: "YouTube",   color: "#e62117", hosts: ["youtube.com", "youtu.be", "youtube-nocookie.com"] },
+          { id: "tiktok",    name: "TikTok",    color: "#161823", hosts: ["tiktok.com"] },
+          { id: "instagram", name: "Instagram", color: "#c13584", hosts: ["instagram.com", "instagr.am"] },
+          { id: "facebook",  name: "Facebook",  color: "#1877f2", hosts: ["facebook.com", "fb.watch", "fb.com"] },
+          { id: "x",         name: "X",         color: "#000000", hosts: ["x.com", "twitter.com"] },
+          { id: "pinterest", name: "Pinterest", color: "#bd081c", hosts: ["pinterest.com", "pin.it"] },
+          { id: "reddit",    name: "Reddit",    color: "#d93900", hosts: ["reddit.com", "redd.it"] },
+          { id: "vimeo",     name: "Vimeo",     color: "#0f7ea8", hosts: ["vimeo.com"] }
+        ];
+
+        function detectPlatform(raw) {
+          var host;
+          try { host = new URL(raw).hostname.toLowerCase().replace(/^www\./, "").replace(/^m\./, ""); }
+          catch (e) { return null; }
+          for (var i = 0; i < PLATFORMS.length; i++) {
+            var hosts = PLATFORMS[i].hosts;
+            for (var j = 0; j < hosts.length; j++) {
+              if (host === hosts[j] || host.slice(-(hosts[j].length + 1)) === "." + hosts[j]) return PLATFORMS[i];
+            }
+          }
+          return { id: "web", name: "Web link", color: "#57534a" };
+        }
+
+        function looksLikeUrl(raw) {
+          if (!raw) return false;
+          try { var u = new URL(raw); return u.protocol === "http:" || u.protocol === "https:"; }
+          catch (e) { return false; }
+        }
+
+        function parseUrl(raw) {
+          try { return new URL(raw); } catch (e) { return null; }
+        }
+
+        function isShortTikTok(u) {
+          var h = u.hostname.toLowerCase();
+          return h === "vt.tiktok.com" || h === "vm.tiktok.com";
+        }
+
+        // Returns a problem message when a TikTok URL clearly isn't a single
+        // video/photo post (profile page, home feed, share-user link, …).
+        function tiktokProblem(u) {
+          var path = u.pathname || "/";
+          if (path.indexOf("/video/") !== -1 || path.indexOf("/photo/") !== -1) return "";
+          if (path.indexOf("/usr/") !== -1 || /^\/@[^/]+\/?$/.test(path)) return PROFILE_MSG;
+          return NOT_VIDEO_MSG;
+        }
+
+        function updateWarn() {
+          if (linkProblem) {
+            linkWarn.textContent = linkProblem;
+            linkWarn.classList.add("show");
+          } else {
+            linkWarn.classList.remove("show");
+            linkWarn.textContent = "";
+          }
+        }
+
+        function refreshGetBtn() {
+          getBtn.disabled = !looksLikeUrl(urlInput.value.trim()) || !!linkProblem;
+        }
+
+        function clearAllLink() {
+          urlInput.value = "";
+          currentDownloadUrl = "";
+          hideError();
+          hideResult();
+          refreshDetect();
+          urlInput.focus();
+        }
+
+        function refreshDetect() {
+          var raw = urlInput.value.trim();
+          if (clearInputBtn) clearInputBtn.classList.toggle("show", !!raw);
+          currentPlatform = raw ? detectPlatform(raw) : null;
+          linkProblem = "";
+          if (currentPlatform) {
+            badge.classList.add("show");
+            badge.style.background = currentPlatform.color;
+            platformName.textContent = currentPlatform.name;
+            detectHint.style.display = "none";
+            detectNote.classList.toggle("show", currentPlatform.id === "tiktok");
+          } else {
+            badge.classList.remove("show");
+            detectNote.classList.remove("show");
+            detectHint.style.display = "";
+          }
+          var u = raw ? parseUrl(raw) : null;
+          if (u && currentPlatform && currentPlatform.id === "tiktok") {
+            // Short links (vt./vm.tiktok.com) go straight to the TikWM engine,
+            // which resolves them itself — the browser must NOT try to follow
+            // them (CORS blocks reading the redirect). Only full URLs can be
+            // checked here for profile / non-video links.
+            if (!isShortTikTok(u)) linkProblem = tiktokProblem(u);
+          }
+          updateWarn();
+          refreshGetBtn();
+        }
+
+        urlInput.addEventListener("input", refreshDetect);
+        urlInput.addEventListener("paste", function () { setTimeout(refreshDetect, 0); });
+
+        if (clearInputBtn) clearInputBtn.addEventListener("click", clearAllLink);
+        if (clearResultBtn) clearResultBtn.addEventListener("click", clearAllLink);
+        if (clearPickerBtn) clearPickerBtn.addEventListener("click", clearAllLink);
+
+        pasteBtn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(function (text) {
+              if (text) { urlInput.value = text.trim(); refreshDetect(); urlInput.focus(); }
+            }).catch(function () { urlInput.focus(); });
+          } else {
+            urlInput.focus();
+          }
+        });
+
+        var qBtns = document.querySelectorAll(".q-btn");
+        qBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            qBtns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+            btn.setAttribute("aria-pressed", "true");
+            selectedQuality = btn.getAttribute("data-quality");
+          });
+        });
+
+        function getApiBase() {
+          var saved = "";
+          try { saved = localStorage.getItem(LS_API) || ""; } catch (e) {}
+          var base = (saved || DEFAULT_API).trim();
+          if (base && base.slice(-1) !== "/") base += "/";
+          return base || DEFAULT_API;
+        }
+
+        function hideError() { errorBox.classList.remove("show"); errorBox.innerHTML = ""; }
+        function hideResult() {
+          resultBox.classList.remove("show");
+          pickerList.innerHTML = "";
+          if (pickerActions) pickerActions.style.display = "none";
+          if (resultMeta) resultMeta.classList.remove("show");
+          if (dlProgress) dlProgress.classList.remove("show");
+          if (dlSuccess) dlSuccess.classList.remove("show");
+          if (captionBlock) captionBlock.classList.remove("show");
+          currentCaption = "";
+        }
+
+        // True only when a title actually says something — it must contain
+        // at least one letter or digit. "", "   ", ",", "— …" all fail.
+        function hasRealTitle(t) {
+          if (!t) return false;
+          return /[\p{L}\p{N}]/u.test(String(t));
+        }
+
+        function formatMB(bytes) {
+          if (!bytes && bytes !== 0) return "";
+          return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+        }
+
+        // Direct in-app download: fetch -> stream to Blob with progress ->
+        // save via a temporary anchor on a blob: URL (same-origin, so Chrome
+        // saves straight to Downloads with NO new tab and NO second click).
+        // Only if fetch fails (CORS / network) fall back to a new tab.
+        function directDownload(fileUrl, filename, ui) {
+          ui = ui || {};
+          var btn = ui.button || null;
+          var wrap = ui.progressWrap || null;
+          var fill = ui.progressFill || null;
+          var text = ui.progressText || null;
+          var successEl = ui.successEl || null;
+          var originalBtnHTML = btn ? btn.innerHTML : "";
+          function setBtnLabel(t) {
+            if (!btn) return;
+            var main = btn.querySelector(".btn-main");
+            if (main) main.textContent = t; else btn.textContent = t;
+          }
+          function setProgress(pct, loaded, total) {
+            if (wrap) wrap.classList.add("show");
+            if (fill) fill.style.width = (pct != null ? pct : 0) + "%";
+            if (text) {
+              if (total) text.textContent = "Downloading… " + pct + "% · " + formatMB(loaded) + " / " + formatMB(total);
+              else text.textContent = "Downloading… " + formatMB(loaded) + (pct != null ? " · " + pct + "%" : "");
+            }
+            if (pct != null) setBtnLabel("Downloading… " + pct + "%");
+          }
+          function resetBtn() { if (btn) { btn.disabled = false; btn.innerHTML = originalBtnHTML; } }
+          if (btn) { btn.disabled = true; setBtnLabel("Downloading… 0%"); }
+          if (successEl) successEl.classList.remove("show");
+          setProgress(0, 0, 0);
+
+          return fetch(fileUrl).then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            var total = parseInt(res.headers.get("Content-Length") || "0", 10) || 0;
+            if (!res.body || !res.body.getReader) {
+              return res.blob().then(function (blob) { return { blob: blob, total: total }; });
+            }
+            var reader = res.body.getReader();
+            var chunks = [];
+            var loaded = 0;
+            function pump() {
+              return reader.read().then(function (step) {
+                if (step.done) {
+                  return { blob: new Blob(chunks), total: total };
+                }
+                chunks.push(step.value);
+                loaded += step.value.length || step.value.byteLength || 0;
+                var pct = total ? Math.min(100, Math.round((loaded / total) * 100)) : null;
+                setProgress(pct, loaded, total);
+                return pump();
+              });
+            }
+            return pump();
+          }).then(function (result) {
+            var blobUrl = URL.createObjectURL(result.blob);
+            var a = document.createElement("a");
+            a.href = blobUrl;
+            a.download = filename || "video.mp4";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, 4000);
+            setProgress(100, result.blob.size, result.total || result.blob.size);
+            if (text) text.textContent = "Download complete · " + formatMB(result.blob.size);
+            if (successEl) {
+              successEl.textContent = "Download ho gaya — file Downloads folder mein hai.";
+              successEl.classList.add("show");
+            }
+            resetBtn();
+            return true;
+          }).catch(function () {
+            // Fallback only: open the direct link in a new tab.
+            if (text) text.textContent = "Direct download nahi ho saka — link naye tab mein khol raha hoon…";
+            resetBtn();
+            window.open(fileUrl, "_blank", "noopener");
+            return false;
+          });
+        }
+
+        function makeItemProgress(row) {
+          var existingWrap = row.querySelector(".item-progress");
+          var existingSuccess = row.querySelector(".dl-success");
+          if (existingWrap && existingSuccess) {
+            var ef = existingWrap.querySelector(".dl-progress-fill");
+            var et = existingWrap.querySelector(".item-progress-text");
+            if (ef) ef.style.width = "0%";
+            if (et) et.textContent = "Downloading… 0%";
+            existingSuccess.classList.remove("show");
+            return { progressWrap: existingWrap, progressFill: ef, progressText: et, successEl: existingSuccess };
+          }
+          var wrap = document.createElement("div");
+          wrap.className = "item-progress";
+          var track = document.createElement("div");
+          track.className = "dl-progress-track";
+          var fillEl = document.createElement("div");
+          fillEl.className = "dl-progress-fill";
+          track.appendChild(fillEl);
+          var txt = document.createElement("div");
+          txt.className = "item-progress-text";
+          txt.textContent = "Downloading… 0%";
+          var success = document.createElement("div");
+          success.className = "dl-success";
+          success.textContent = "Download ho gaya — file Downloads folder mein hai.";
+          wrap.appendChild(track);
+          wrap.appendChild(txt);
+          row.appendChild(wrap);
+          row.appendChild(success);
+          return { progressWrap: wrap, progressFill: fillEl, progressText: txt, successEl: success };
+        }
+
+        function showError(message, sourceUrl) {
+          errorBox.innerHTML = "";
+          var p = document.createElement("span");
+          p.textContent = message;
+          errorBox.appendChild(p);
+          if (sourceUrl) {
+            var br = document.createElement("br");
+            errorBox.appendChild(br);
+            var fb = document.createElement("button");
+            fb.type = "button";
+            fb.className = "fallback-btn";
+            fb.textContent = "Try on cobalt.tools instead";
+            fb.addEventListener("click", function () {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(sourceUrl).catch(function () {});
+              }
+              window.open("https://cobalt.tools/#" + encodeURIComponent(sourceUrl), "_blank", "noopener");
+            });
+            errorBox.appendChild(fb);
+            var hint = document.createElement("div");
+            hint.style.marginTop = "8px";
+            hint.style.fontSize = "13.5px";
+            hint.textContent = "Your link is copied too — if the box there is empty, paste it in.";
+            errorBox.appendChild(hint);
+          }
+          errorBox.classList.add("show");
+        }
+
+        function friendlyError(code) {
+          if (!code) return "Something went wrong while fetching this video. Check the link and try again.";
+          var c = String(code).toLowerCase();
+          // Short links that don't lead to a video (e.g. they open a profile).
+          // Checked first: this code also contains "fetch" and "link".
+          if (c.indexOf("short_link") !== -1 || c.indexOf("shortlink") !== -1)
+            return PROFILE_MSG;
+          if (c.indexOf("link") !== -1 || c.indexOf("invalid") !== -1 || c.indexOf("unsupported") !== -1)
+            return "That link doesn't look like a supported video link. Copy the link again from the app or browser and retry.";
+          if (c.indexOf("content") !== -1 && (c.indexOf("unavailable") !== -1 || c.indexOf("private") !== -1))
+            return "Is video tak rasai nahi — ye private, deleted ya age-restricted ho sakti hai. Sirf public videos download hoti hain.";
+          if (c.indexOf("fetch") !== -1 || c.indexOf("unavailable") !== -1 || c.indexOf("empty") !== -1)
+            return "Is link se video nahi mili — video private, deleted ya region-locked ho sakti hai. Sirf public videos download hoti hain.";
+          if (c.indexOf("rate") !== -1 || c.indexOf("limit") !== -1)
+            return "The download service is busy right now. Wait a few seconds and try again.";
+          if (c.indexOf("auth") !== -1)
+            return "The download service needs a sign-in it doesn't have. Try the fallback below, or set a different instance in Settings.";
+          return "This video couldn't be downloaded (" + code + "). It may be private or removed — only public videos work.";
+        }
+
+        /* ---------- history ---------- */
+        function loadHistory() {
+          try { return JSON.parse(localStorage.getItem(LS_HISTORY) || "[]"); }
+          catch (e) { return []; }
+        }
+        function saveHistory(list) {
+          try { localStorage.setItem(LS_HISTORY, JSON.stringify(list.slice(0, MAX_HISTORY))); } catch (e) {}
+        }
+        function addHistory(entry) {
+          var list = loadHistory();
+          list.unshift(entry);
+          saveHistory(list);
+          renderHistory();
+        }
+        function qualityLabel(q) {
+          if (q === "audio") return "Audio MP3";
+          if (q === "max") return "Best";
+          return q + "p";
+        }
+        function renderHistory() {
+          var list = loadHistory();
+          historyList.innerHTML = "";
+          historyEmpty.style.display = list.length ? "none" : "";
+          clearHistoryBtn.style.display = list.length ? "" : "none";
+          list.forEach(function (item) {
+            var li = document.createElement("li");
+            li.className = "history-item";
+            var main = document.createElement("div");
+            main.className = "h-main";
+            var name = document.createElement("span");
+            name.className = "h-name";
+            name.textContent = item.filename || "video";
+            var meta = document.createElement("span");
+            meta.className = "h-meta";
+            var when = "";
+            try { when = new Date(item.time).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) {}
+            meta.textContent = (item.platform || "Web") + " · " + qualityLabel(item.quality || "720") + (when ? " · " + when : "");
+            main.appendChild(name);
+            main.appendChild(meta);
+            var a = document.createElement("button");
+            a.type = "button";
+            a.className = "h-download";
+            a.textContent = "↓ Save again";
+            li.appendChild(main);
+            li.appendChild(a);
+            (function (btn, entry, row) {
+              btn.addEventListener("click", function () {
+                var prog = makeItemProgress(row);
+                prog.button = btn;
+                directDownload(entry.downloadUrl, entry.filename || "video.mp4", prog);
+              });
+            })(a, item, li);
+            historyList.appendChild(li);
+          });
+        }
+        clearHistoryBtn.addEventListener("click", function () {
+          saveHistory([]);
+          renderHistory();
+        });
+
+        /* ---------- settings ---------- */
+        apiInput.value = getApiBase();
+        saveApiBtn.addEventListener("click", function () {
+          var v = apiInput.value.trim();
+          if (v && !looksLikeUrl(v)) {
+            savedNote.textContent = "That doesn't look like a valid URL.";
+            return;
+          }
+          try {
+            if (v) localStorage.setItem(LS_API, v); else localStorage.removeItem(LS_API);
+          } catch (e) {}
+          apiInput.value = getApiBase();
+          savedNote.textContent = "Saved. New downloads will use this instance.";
+        });
+        resetApiBtn.addEventListener("click", function () {
+          try { localStorage.removeItem(LS_API); } catch (e) {}
+          apiInput.value = DEFAULT_API;
+          savedNote.textContent = "Back to the default instance.";
+        });
+
+        /* ---------- copy ---------- */
+        function copyText(text, btn, doneLabel) {
+          function done() {
+            var old = btn.textContent;
+            btn.textContent = doneLabel;
+            setTimeout(function () { btn.textContent = old; }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+          } else { fallbackCopy(text); done(); }
+        }
+        function fallbackCopy(text) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        copyBtn.addEventListener("click", function () {
+          if (currentDownloadUrl) copyText(currentDownloadUrl, copyBtn, "Copied ✓");
+        });
+        if (copyCaptionBtn) copyCaptionBtn.addEventListener("click", function () {
+          if (currentCaption) copyText(currentCaption, copyCaptionBtn, "Copied ✓");
+        });
+
+        /* ---------- main fetch ---------- */
+        function setLoading(on) {
+          getBtn.classList.toggle("loading", on);
+          getBtn.disabled = on || !looksLikeUrl(urlInput.value.trim()) || !!linkProblem;
+          getBtnText.textContent = on ? "Fetching your video…" : "Get Download";
+        }
+
+        function showSingle(data, sourceUrl) {
+          currentDownloadUrl = data.url;
+          resultSingle.style.display = "";
+          pickerList.innerHTML = "";
+          if (pickerActions) pickerActions.style.display = "none";
+          if (dlProgress) dlProgress.classList.remove("show");
+          if (dlSuccess) dlSuccess.classList.remove("show");
+          if (dlProgressFill) dlProgressFill.style.width = "0%";
+          // Thumbnail / title / author when the engine returns them.
+          // A title with no letter or digit in it (empty, or punctuation
+          // only like "," — common for TikTok posts) is not a title at
+          // all: hide the line completely, show author + filename only.
+          var titleOk = hasRealTitle(data.title);
+          var hasMeta = !!(data.thumbnail || titleOk || data.author);
+          if (resultMeta) {
+            if (data.thumbnail) { resultThumb.src = data.thumbnail; resultThumb.style.display = ""; }
+            else { resultThumb.removeAttribute("src"); resultThumb.style.display = "none"; }
+            resultTitle.textContent = titleOk ? data.title : "";
+            resultTitle.style.display = titleOk ? "" : "none";
+            resultAuthor.textContent = data.author ? data.author : "";
+            resultAuthor.style.display = data.author ? "" : "none";
+            resultMeta.classList.toggle("show", hasMeta);
+          }
+          // Caption: the caption/description text (TikWM returns it as
+          // the title). Shown in full with a Copy button; hidden when
+          // there is no real caption text.
+          currentCaption = titleOk ? String(data.title) : "";
+          if (captionBlock) {
+            captionText.textContent = currentCaption;
+            captionBlock.classList.toggle("show", !!currentCaption);
+          }
+          resultFilename.textContent = data.filename || "video.mp4";
+          downloadBtn.disabled = false;
+          downloadBtn.innerHTML = '<span class="btn-main">↓ Download</span>';
+          downloadBtn.onclick = function () {
+            directDownload(data.url, data.filename || "video.mp4", {
+              button: downloadBtn,
+              progressWrap: dlProgress,
+              progressFill: dlProgressFill,
+              progressText: dlProgressText,
+              successEl: dlSuccess
+            });
+          };
+          resultBox.classList.add("show");
+          addHistory({
+            sourceUrl: sourceUrl,
+            downloadUrl: data.url,
+            filename: data.filename || "video.mp4",
+            platform: currentPlatform ? currentPlatform.name : "Web",
+            quality: selectedQuality,
+            time: Date.now()
+          });
+        }
+
+        function showPicker(data, sourceUrl) {
+          resultSingle.style.display = "none";
+          if (pickerActions) pickerActions.style.display = "";
+          if (resultMeta) resultMeta.classList.remove("show");
+          if (captionBlock) captionBlock.classList.remove("show");
+          currentCaption = "";
+          pickerList.innerHTML = "";
+          var items = data.picker || [];
+          if (!items.length) { showError("The service returned an empty result for this link.", sourceUrl); return; }
+          items.forEach(function (item, idx) {
+            if (!item || !item.url) return;
+            var row = document.createElement("div");
+            row.className = "picker-item";
+            var label = document.createElement("div");
+            label.className = "p-label";
+            var typeName = item.type ? item.type.charAt(0).toUpperCase() + item.type.slice(1) : "File";
+            label.textContent = typeName + " " + (idx + 1);
+            var sub = document.createElement("small");
+            sub.textContent = item.filename || "Tap download to save this file";
+            label.appendChild(sub);
+            var a = document.createElement("button");
+            a.type = "button";
+            a.className = "p-download";
+            a.textContent = "↓ Download";
+            row.appendChild(label);
+            row.appendChild(a);
+            (function (btn, it, fname, rowEl) {
+              btn.addEventListener("click", function () {
+                addHistory({
+                  sourceUrl: sourceUrl,
+                  downloadUrl: it.url,
+                  filename: fname,
+                  platform: currentPlatform ? currentPlatform.name : "Web",
+                  quality: selectedQuality,
+                  time: Date.now()
+                });
+                var prog = makeItemProgress(rowEl);
+                prog.button = btn;
+                directDownload(it.url, fname, prog);
+              });
+            })(a, item, item.filename || (typeName.toLowerCase() + "-" + (idx + 1)), row);
+            pickerList.appendChild(row);
+          });
+          resultBox.classList.add("show");
+        }
+
+        /* ---------- TikTok via TikWM (simple GET, CORS-open) ---------- */
+        var TIKWM_API = "https://www.tikwm.com/api/";
+        var SELFTEST_LINK = "https://vt.tiktok.com/ZSsAkKSuY/";
+
+        function tikwmMusicUrl(d) {
+          if (!d) return "";
+          if (typeof d.music === "string" && d.music) return d.music;
+          if (d.music && typeof d.music === "object" && d.music.play_url) return d.music.play_url;
+          if (d.music_info && d.music_info.play) return d.music_info.play;
+          if (d.music_info && d.music_info.play_url) return d.music_info.play_url;
+          return "";
+        }
+
+        function tikwmMeta(d) {
+          var thumb = d.cover || d.origin_cover || d.dynamic_cover || "";
+          var authorName = "";
+          if (d.author) {
+            if (typeof d.author === "string") authorName = d.author;
+            else authorName = d.author.nickname || d.author.unique_id || "";
+            if (d.author.unique_id && d.author.nickname && d.author.nickname !== d.author.unique_id) authorName = d.author.nickname + " · @" + d.author.unique_id;
+            else if (d.author.unique_id && !String(authorName).startsWith("@")) authorName = authorName ? authorName : "@" + d.author.unique_id;
+          }
+          return { thumbnail: thumb, title: d.title || "", author: authorName };
+        }
+
+        function tikwmFilename(d, ext) {
+          var base = String((d && d.title) || "")
+            .replace(/[\\/:*?"<>|#]/g, " ")
+            .replace(/\s+/g, " ")
+            .replace(/^\s+|\s+$/g, "")
+            .slice(0, 60)
+            .replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
+          if (!base) base = "tiktok-" + ((d && d.id) || "video");
+          return base + "." + ext;
+        }
+
+        function fetchViaTikWM(sourceUrl) {
+          // The pasted link goes to TikWM exactly as-is — short links
+          // (vt./vm.tiktok.com) are resolved by TikWM itself, never here.
+          var apiUrl = TIKWM_API + "?url=" + encodeURIComponent(sourceUrl);
+          var controller = ("AbortController" in window) ? new AbortController() : null;
+          var timer = controller ? setTimeout(function () { controller.abort(); }, 40000) : null;
+          fetch(apiUrl, {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            signal: controller ? controller.signal : undefined
+          }).then(function (res) {
+            return res.json().catch(function () { return null; });
+          }).then(function (json) {
+            if (timer) clearTimeout(timer);
+            setLoading(false);
+            if (!json || typeof json !== "object") {
+              showError("TikTok service (TikWM) se samajh aane wala jawab nahi aaya. Dobara try karo, ya neeche fallback use karo.", sourceUrl);
+              return;
+            }
+            if (json.code !== 0 || !json.data) {
+              var msg = json.msg ? String(json.msg) : "unknown error";
+              showError("Is link se video nahi mili — TikWM service ne kaha: \"" + msg + "\". Agar ye profile ka link hai to video kholo, Share → Copy link karo, aur video ka link paste karo.", sourceUrl);
+              return;
+            }
+            var d = json.data;
+            if (selectedQuality === "audio") {
+              var murl = tikwmMusicUrl(d);
+              if (!murl) {
+                showError("Is video ki MP3 audio nahi mili — koi video quality choose kar ke try karo.", sourceUrl);
+                return;
+              }
+              var metaA = tikwmMeta(d);
+              showSingle({ url: murl, filename: tikwmFilename(d, "mp3"), thumbnail: metaA.thumbnail, title: metaA.title, author: metaA.author }, sourceUrl);
+            } else {
+              // Every video quality uses data.play — the no-watermark file.
+              var vurl = d.play || d.hdplay || "";
+              if (!vurl) {
+                showError("Is video ki download file nahi mili. Dobara try karo, ya neeche fallback use karo.", sourceUrl);
+                return;
+              }
+              var metaV = tikwmMeta(d);
+              showSingle({ url: vurl, filename: tikwmFilename(d, "mp4"), thumbnail: metaV.thumbnail, title: metaV.title, author: metaV.author }, sourceUrl);
+            }
+          }).catch(function (err) {
+            if (timer) clearTimeout(timer);
+            setLoading(false);
+            if (err && err.name === "AbortError") {
+              showError("TikTok service (TikWM) ne jawab dene mein bohat der kar di. Dobara try karo.", sourceUrl);
+            } else {
+              showError("TikTok download service (TikWM) tak nahi pahuncha ja saka. Connection check karo — ya app ki file (video-downloader.html) Chrome mein khol ke wahan try karo.", sourceUrl);
+            }
+          });
+        }
+
+        /* ---------- Other platforms via cobalt (POST), several instances ---------- */
+        var COBALT_INSTANCES = [
+          "https://api.cobalt.tools/",
+          "https://co.wuk.sh/",
+          "https://cobalt-api.kwiatekmiki.com/"
+        ];
+
+        function cobaltInstanceList() {
+          var list = [];
+          var primary = getApiBase();
+          list.push(primary);
+          COBALT_INSTANCES.forEach(function (u) {
+            if (list.indexOf(u) === -1) list.push(u);
+          });
+          return list;
+        }
+
+        function postCobalt(base, body) {
+          var controller = ("AbortController" in window) ? new AbortController() : null;
+          var timer = controller ? setTimeout(function () { controller.abort(); }, 30000) : null;
+          return fetch(base, {
+            method: "POST",
+            headers: { "Accept": "application/json", "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+            signal: controller ? controller.signal : undefined
+          }).then(function (res) {
+            return res.json().catch(function () { return null; }).then(function (data) {
+              if (timer) clearTimeout(timer);
+              return data;
+            });
+          }).catch(function (err) {
+            if (timer) clearTimeout(timer);
+            throw err;
+          });
+        }
+
+        function fetchViaCobalt(sourceUrl) {
+          var body = { url: sourceUrl };
+          if (selectedQuality === "audio") {
+            body.downloadMode = "audio";
+            body.audioFormat = "mp3";
+          } else {
+            body.videoQuality = selectedQuality;
+          }
+          var instances = cobaltInstanceList();
+          var firstErrorCode = "";
+          var lastProblem = "";
+
+          function attempt(i) {
+            if (i >= instances.length) {
+              setLoading(false);
+              if (firstErrorCode) {
+                var m = friendlyError(firstErrorCode);
+                if (m.indexOf(firstErrorCode) === -1) m += " (Service error: " + firstErrorCode + ")";
+                showError(m, sourceUrl);
+              } else {
+                showError("Couldn't reach the download service on any instance (tried " + instances.length + ")." + (lastProblem ? " Last problem: " + lastProblem + "." : "") + " Connection check karo — ya app ki file (video-downloader.html) Chrome mein khol ke wahan try karo.", sourceUrl);
+              }
+              return;
+            }
+            postCobalt(instances[i], body).then(function (data) {
+              if (!data || typeof data !== "object") {
+                lastProblem = "unreadable response from " + instances[i];
+                attempt(i + 1);
+                return;
+              }
+              if (data.status === "tunnel" || data.status === "redirect") {
+                if (data.url) {
+                  setLoading(false);
+                  showSingle(data, sourceUrl);
+                } else {
+                  lastProblem = "empty download link from " + instances[i];
+                  attempt(i + 1);
+                }
+              } else if (data.status === "picker") {
+                setLoading(false);
+                showPicker(data, sourceUrl);
+              } else if (data.status === "error") {
+                var code = data.error && data.error.code ? String(data.error.code) : "";
+                if (!firstErrorCode && code) firstErrorCode = code;
+                if (!code) lastProblem = "unknown service error from " + instances[i];
+                attempt(i + 1);
+              } else {
+                lastProblem = "unexpected response from " + instances[i];
+                attempt(i + 1);
+              }
+            }).catch(function (err) {
+              lastProblem = err && err.name === "AbortError"
+                ? "request timed out at " + instances[i]
+                : "network error reaching " + instances[i];
+              attempt(i + 1);
+            });
+          }
+          attempt(0);
+        }
+
+        getBtn.addEventListener("click", function () {
+          var sourceUrl = urlInput.value.trim();
+          if (!looksLikeUrl(sourceUrl)) {
+            showError("Paste a full video link first — it should start with https://");
+            return;
+          }
+          if (linkProblem) {
+            showError(linkProblem, sourceUrl);
+            return;
+          }
+          hideError();
+          hideResult();
+          setLoading(true);
+          if (currentPlatform && currentPlatform.id === "tiktok") fetchViaTikWM(sourceUrl);
+          else fetchViaCobalt(sourceUrl);
+        });
+
+        /* ---------- startup self-test ---------- */
+        // Pings the TikWM engine with the reference link. If the service
+        // can't be reached from here at all (e.g. inside an app webview),
+        // show the banner telling the user to open the file in Chrome.
+        function runSelfTest() {
+          var banner = document.getElementById("serviceBanner");
+          if (!banner) return;
+          var controller = ("AbortController" in window) ? new AbortController() : null;
+          var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+          fetch(TIKWM_API + "?url=" + encodeURIComponent(SELFTEST_LINK), {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            signal: controller ? controller.signal : undefined
+          }).then(function (res) {
+            return res.json().catch(function () { return null; });
+          }).then(function (json) {
+            if (timer) clearTimeout(timer);
+            // Any readable JSON means the service is reachable from here.
+            if (!json || typeof json !== "object") banner.classList.add("show");
+          }).catch(function () {
+            if (timer) clearTimeout(timer);
+            banner.classList.add("show");
+          });
+        }
+
+        refreshDetect();
+        renderHistory();
+        runSelfTest();
+      })();
+    </script>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- PWA: service worker ---------- */
+        // Only register over http/https (never from file:// or in-app
+        // webviews), and never let a registration failure break the app.
+        try {
+          if ("serviceWorker" in navigator &&
+              (location.protocol === "http:" || location.protocol === "https:")) {
+            window.addEventListener("load", function () {
+              try {
+                var reg = navigator.serviceWorker.register("sw.js");
+                if (reg && reg.catch) reg.catch(function () {});
+              } catch (e) { /* service worker unavailable — app still works */ }
+            });
+          }
+        } catch (e) { /* ignore — PWA is an enhancement only */ }
+
+        /* ---------- PWA: install button ---------- */
+        var installBtn = document.getElementById("installBtn");
+        var deferredPrompt = null;
+
+        window.addEventListener("beforeinstallprompt", function (event) {
+          event.preventDefault();
+          deferredPrompt = event;
+          if (installBtn) installBtn.classList.add("show");
+        });
+
+        if (installBtn) {
+          installBtn.addEventListener("click", function () {
+            if (!deferredPrompt) { installBtn.classList.remove("show"); return; }
+            var promptEvent = deferredPrompt;
+            deferredPrompt = null;
+            try { promptEvent.prompt(); } catch (e) {}
+            installBtn.classList.remove("show");
+            if (promptEvent.userChoice && promptEvent.userChoice.then) {
+              promptEvent.userChoice.then(function () {}, function () {});
+            }
+          });
+        }
+
+        window.addEventListener("appinstalled", function () {
+          deferredPrompt = null;
+          if (installBtn) installBtn.classList.remove("show");
+        });
+      })();
+    </script>
+  </body>
+</html>

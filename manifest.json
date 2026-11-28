@@ -1,0 +1,31 @@
+{
+  "background_color": "#0f0a1e",
+  "description": "Download videos from TikTok, YouTube, Instagram and Facebook \u2014 no watermark.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "APNA Downloader",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "APNA Downloader",
+  "start_url": "./index.html",
+  "theme_color": "#7c3aed"
+}
