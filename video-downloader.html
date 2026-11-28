@@ -377,31 +377,7 @@
         display: flex; align-items: center; justify-content: center; margin-top: 1px;
       }
 
-      details.settings {
-        margin-top: 30px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 4px 18px;
-        box-shadow: 0 4px 14px rgba(46, 16, 101, 0.05);
-      }
-      details.settings summary {
-        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 16px;
-        cursor: pointer; padding: 14px 0; min-height: 48px; display: flex; align-items: center;
-      }
-      .settings-body { padding: 0 0 18px; }
-      .settings-body p { font-size: 14px; color: var(--ink-soft); margin: 0 0 10px; }
-      .settings-body input {
-        width: 100%; font-size: 15px; padding: 12px 13px; min-height: 48px;
-        border: 2px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink);
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      }
-      .settings-body input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-      .settings-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-      .settings-actions button {
-        flex: 1; min-height: 48px; min-width: 130px;
-        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px;
-        border-radius: 12px; cursor: pointer; padding: 10px;
-      }
-      .btn-save { background: var(--grad); color: var(--accent-ink); border: 2px solid transparent; }
-      .btn-reset { background: var(--surface); color: var(--ink); border: 2px solid var(--line); }
-      .saved-note { font-size: 13.5px; color: var(--good); font-weight: 600; min-height: 20px; margin-top: 8px; }
+
 
       footer { margin-top: 34px; border-top: 1.5px solid var(--line); padding-top: 16px; }
       footer p { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 6px; }
@@ -502,7 +478,7 @@
         <ol class="steps">
           <li><span class="n">1</span><span>Copy the link of any public video — from the app's Share button or the browser address bar.</span></li>
           <li><span class="n">2</span><span>Paste it above, choose a quality (or MP3 for audio only), and tap <strong>Get Download</strong>.</span></li>
-          <li><span class="n">3</span><span>Tap the big <strong>Download</strong> button — download isi app ke andar hoga, progress dikhega, aur file seedha Downloads folder mein save ho jayegi. Koi naya tab, koi doosra click nahi.</span></li>
+          <li><span class="n">3</span><span>Tap the big <strong>Download</strong> button — download isi app ke andar hoga, progress dikhega. App mein video seedha gallery mein save hoti hai, browser mein Downloads folder mein. Koi naya tab, koi doosra click nahi.</span></li>
         </ol>
       </section>
 
@@ -514,20 +490,6 @@
         <p class="history-empty" id="historyEmpty">Nothing downloaded yet — your recent files will show up here.</p>
         <ul class="history-list" id="historyList"></ul>
       </section>
-
-      <details class="settings">
-        <summary>Settings — download engine</summary>
-        <div class="settings-body">
-          <p>TikTok links are fetched directly through the TikWM service. Other platforms go through our own APNA server first (a cobalt-compatible service on our own VM), then public instances as a fallback — you can point it at a different instance instead. YouTube links also try the Piped service when cobalt is down. Download links are short-lived, so if an old one stops working, just run the link again.</p>
-          <label class="field-label" for="apiInput">API instance URL</label>
-          <input id="apiInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" />
-          <div class="settings-actions">
-            <button class="btn-save" id="saveApiBtn" type="button">Save</button>
-            <button class="btn-reset" id="resetApiBtn" type="button">Reset to default</button>
-          </div>
-          <p class="saved-note" id="savedNote"></p>
-        </div>
-      </details>
 
       <footer>
         <p><strong>Only public videos work.</strong> Private, deleted, or age-restricted videos can't be fetched.</p>
@@ -544,7 +506,7 @@
         // The 4 public cobalt instances in COBALT_INSTANCES stay as fallback.
         // The tunnel URL can rotate one day — it lives in this ONE place
         // only (DEFAULT_API), so changing it here updates the app everywhere.
-        var DEFAULT_API = "https://5e82fd1d1573fa.app.lhr.life/";
+        var DEFAULT_API = "https://e400f9b07415bc.app.lhr.life/";
         var OWN_API_HOST = DEFAULT_API.replace(/^https?:\/\//, "").replace(/\/$/, "");
         var LS_API = "vd_api_url";
         var LS_HISTORY = "vd_history";
@@ -580,10 +542,6 @@
         var historyList = document.getElementById("historyList");
         var historyEmpty = document.getElementById("historyEmpty");
         var clearHistoryBtn = document.getElementById("clearHistoryBtn");
-        var apiInput = document.getElementById("apiInput");
-        var saveApiBtn = document.getElementById("saveApiBtn");
-        var resetApiBtn = document.getElementById("resetApiBtn");
-        var savedNote = document.getElementById("savedNote");
         var linkWarn = document.getElementById("linkWarn");
         var captionBlock = document.getElementById("captionBlock");
         var captionText = document.getElementById("captionText");
@@ -602,7 +560,7 @@
 
         var PLATFORMS = [
           { id: "youtube",   name: "YouTube",   color: "#e62117", hosts: ["youtube.com", "youtu.be", "youtube-nocookie.com"] },
-          { id: "tiktok",    name: "TikTok",    color: "#161823", hosts: ["tiktok.com"] },
+          { id: "tiktok",    name: "TikTok",    color: "#161823", hosts: ["tiktok.com", "tiktokcdn.com", "tiktokv.com"] },
           { id: "instagram", name: "Instagram", color: "#c13584", hosts: ["instagram.com", "instagr.am"] },
           { id: "facebook",  name: "Facebook",  color: "#1877f2", hosts: ["facebook.com", "fb.watch", "fb.com"] },
           { id: "x",         name: "X",         color: "#000000", hosts: ["x.com", "twitter.com"] },
@@ -724,6 +682,24 @@
             selectedQuality = btn.getAttribute("data-quality");
           });
         });
+
+        /* ---------- native Gallery save (installed app only) ---------- */
+        // In the installed APK the ApnaGallery plugin saves the file
+        // straight into the Gallery via Android MediaStore — no extra taps.
+        // On the web window.Capacitor is undefined, so this stays null and
+        // the normal browser download (Downloads folder) is used instead.
+        var ApnaGallery = null;
+        try {
+          if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+            ApnaGallery = window.Capacitor.registerPlugin("ApnaGallery");
+          }
+        } catch (e) { ApnaGallery = null; }
+
+        function saveToGalleryNative(url, filename) {
+          if (!ApnaGallery) return null;
+          try { return ApnaGallery.saveToGallery({ url: url, filename: filename }); }
+          catch (e) { return null; }
+        }
 
         function getApiBase() {
           var saved = "";
@@ -953,7 +929,7 @@
           if (c.indexOf("rate") !== -1 || c.indexOf("limit") !== -1)
             return "The download service is busy right now. Wait a few seconds and try again.";
           if (c.indexOf("auth") !== -1)
-            return "Ye instance ab sign-in mangta hai aur bina sign-in ke kaam nahi karta. Neeche 'Try on cobalt.tools instead' dabao, ya Settings mein doosra instance lagao.";
+            return "Ye instance ab sign-in mangta hai aur bina sign-in ke kaam nahi karta. Neeche 'Try on cobalt.tools instead' dabao.";
           return "This video couldn't be downloaded (" + code + "). It may be private or removed — only public videos work.";
         }
 
@@ -1015,26 +991,6 @@
         clearHistoryBtn.addEventListener("click", function () {
           saveHistory([]);
           renderHistory();
-        });
-
-        /* ---------- settings ---------- */
-        apiInput.value = getApiBase();
-        saveApiBtn.addEventListener("click", function () {
-          var v = apiInput.value.trim();
-          if (v && !looksLikeUrl(v)) {
-            savedNote.textContent = "That doesn't look like a valid URL.";
-            return;
-          }
-          try {
-            if (v) localStorage.setItem(LS_API, v); else localStorage.removeItem(LS_API);
-          } catch (e) {}
-          apiInput.value = getApiBase();
-          savedNote.textContent = "Saved. New downloads will use this instance.";
-        });
-        resetApiBtn.addEventListener("click", function () {
-          try { localStorage.removeItem(LS_API); } catch (e) {}
-          apiInput.value = DEFAULT_API;
-          savedNote.textContent = "Back to the default instance.";
         });
 
         /* ---------- copy ---------- */
@@ -1117,13 +1073,38 @@
           downloadBtn.disabled = false;
           downloadBtn.innerHTML = '<span class="btn-main">↓ Download</span>';
           downloadBtn.onclick = function () {
-            directDownload(data.url, data.filename || "video.mp4", {
+            var fname = data.filename || "video.mp4";
+            var ui = {
               button: downloadBtn,
               progressWrap: dlProgress,
               progressFill: dlProgressFill,
               progressText: dlProgressText,
               successEl: dlSuccess
-            });
+            };
+            if (ApnaGallery) {
+              // Installed app: save straight to the Gallery via MediaStore.
+              downloadBtn.disabled = true;
+              if (dlProgressText) dlProgressText.textContent = "Gallery mein save ho raha hai…";
+              if (dlProgress) dlProgress.classList.add("show");
+              var p = saveToGalleryNative(data.url, fname);
+              if (p && p.then) {
+                p.then(function () {
+                  downloadBtn.disabled = false;
+                  if (dlProgress) dlProgress.classList.remove("show");
+                  if (dlSuccess) {
+                    var audio = /\.(mp3|m4a)$/i.test(fname);
+                    dlSuccess.textContent = audio ? "Audio gallery mein save ho gaya ✓" : "Video gallery mein save ho gaya ✓";
+                    dlSuccess.classList.add("show");
+                  }
+                }).catch(function () {
+                  // Any native failure: fall back to the normal download.
+                  directDownload(data.url, fname, ui);
+                });
+                return;
+              }
+              downloadBtn.disabled = false;
+            }
+            directDownload(data.url, fname, ui);
           };
           resultBox.classList.add("show");
           addHistory({
@@ -1495,10 +1476,39 @@
           attempt(0);
         }
 
+        // Direct video/audio file links (e.g. a TikTok CDN link like
+        // v16m.tiktokcdn.com/.../clip.mp4) need no engine at all: the URL
+        // IS the file. Returns {url, filename} or null. The query string
+        // is ignored when checking the extension.
+        function directMediaInfo(raw) {
+          var u;
+          try { u = new URL(raw); } catch (e) { return null; }
+          var path = (u.pathname || "").toLowerCase();
+          var m = path.match(/\.(mp4|m4a|mp3|webm|mov)$/);
+          if (!m) return null;
+          var ext = m[1];
+          var name = "";
+          try {
+            var seg = (u.pathname.split("/").filter(function (s) { return s; }).pop() || "");
+            name = decodeURIComponent(seg);
+          } catch (e) { name = ""; }
+          if (!name) name = (ext === "mp3" || ext === "m4a") ? "audio." + ext : "video." + ext;
+          return { url: raw, filename: name };
+        }
+
         getBtn.addEventListener("click", function () {
           var sourceUrl = urlInput.value.trim();
           if (!looksLikeUrl(sourceUrl)) {
             showError("Paste a full video link first — it should start with https://");
+            return;
+          }
+          // Direct file link: skip every engine, download it as-is.
+          var direct = directMediaInfo(sourceUrl);
+          if (direct) {
+            hideError();
+            hideResult();
+            setLoading(false);
+            showSingle({ url: direct.url, filename: direct.filename }, sourceUrl, "Direct");
             return;
           }
           if (linkProblem) {

@@ -1,0 +1,1 @@
+{"capacitor":{"android":{"src":"android"}},"description":"Save downloaded videos and audio straight to the Android Gallery via MediaStore.","files":["dist/","android/"],"license":"ISC","main":"dist/plugin.js","name":"apna-gallery-save","types":"dist/definitions.d.ts","version":"1.0.0"}
