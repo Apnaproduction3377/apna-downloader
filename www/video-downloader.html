@@ -1423,6 +1423,7 @@
           var firstErrorCode = "";
           var lastProblem = "";
           var attemptNotes = [];
+          var retriedPrimary = false;
 
           function attempt(i) {
             if (i >= instances.length) {
@@ -1466,6 +1467,14 @@
                 attempt(i + 1);
               }
             }).catch(function (err) {
+              // The APNA server sometimes drops the very first fetch; one
+              // quick retry covers that transient failure before falling
+              // through to the other instances.
+              if (i === 0 && !retriedPrimary && err && err.name !== "AbortError") {
+                retriedPrimary = true;
+                setTimeout(function () { attempt(0); }, 1500);
+                return;
+              }
               lastProblem = err && err.name === "AbortError"
                 ? "request timed out at " + instances[i]
                 : "network error reaching " + instances[i];
