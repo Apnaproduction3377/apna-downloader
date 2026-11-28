@@ -517,7 +517,7 @@
       (function () {
         "use strict";
 
-        var DEFAULT_API = "https://api.cobalt.tools/";
+        var DEFAULT_API = "https://co.wuk.sh/";
         var LS_API = "vd_api_url";
         var LS_HISTORY = "vd_history";
         var MAX_HISTORY = 20;
@@ -881,7 +881,7 @@
           if (c.indexOf("rate") !== -1 || c.indexOf("limit") !== -1)
             return "The download service is busy right now. Wait a few seconds and try again.";
           if (c.indexOf("auth") !== -1)
-            return "The download service needs a sign-in it doesn't have. Try the fallback below, or set a different instance in Settings.";
+            return "Ye instance ab sign-in mangta hai aur bina sign-in ke kaam nahi karta. Neeche 'Try on cobalt.tools instead' dabao, ya Settings mein doosra instance lagao.";
           return "This video couldn't be downloaded (" + code + "). It may be private or removed — only public videos work.";
         }
 
@@ -1190,11 +1190,20 @@
         }
 
         /* ---------- Other platforms via cobalt (POST), several instances ---------- */
+        // Order matters: co.wuk.sh is cobalt's documented free API instance
+        // for personal projects and the only public one that handles YouTube
+        // without a sign-in. api.cobalt.tools is LAST: it now demands a
+        // sign-in (error.api.auth.jwt.missing) and has YouTube disabled.
         var COBALT_INSTANCES = [
-          "https://api.cobalt.tools/",
           "https://co.wuk.sh/",
-          "https://cobalt-api.kwiatekmiki.com/"
+          "https://cobalt.api.timelessnesses.me/",
+          "https://cobalt-api.kwiatekmiki.com/",
+          "https://api.cobalt.tools/"
         ];
+
+        function shortHost(u) {
+          return String(u).replace(/^https?:\/\//, "").replace(/\/$/, "");
+        }
 
         function cobaltInstanceList() {
           var list = [];
@@ -1236,22 +1245,24 @@
           var instances = cobaltInstanceList();
           var firstErrorCode = "";
           var lastProblem = "";
+          var attemptNotes = [];
 
           function attempt(i) {
             if (i >= instances.length) {
               setLoading(false);
+              var detail = attemptNotes.length ? " (" + attemptNotes.join(" · ") + ")" : "";
               if (firstErrorCode) {
                 var m = friendlyError(firstErrorCode);
-                if (m.indexOf(firstErrorCode) === -1) m += " (Service error: " + firstErrorCode + ")";
-                showError(m, sourceUrl);
+                showError(m + detail, sourceUrl);
               } else {
-                showError("Couldn't reach the download service on any instance (tried " + instances.length + ")." + (lastProblem ? " Last problem: " + lastProblem + "." : "") + " Connection check karo — ya app ki file (video-downloader.html) Chrome mein khol ke wahan try karo.", sourceUrl);
+                showError("Couldn't reach the download service on any instance (tried " + instances.length + ")." + detail + " Connection check karo — ya app ki file (video-downloader.html) Chrome mein khol ke wahan try karo.", sourceUrl);
               }
               return;
             }
             postCobalt(instances[i], body).then(function (data) {
               if (!data || typeof data !== "object") {
                 lastProblem = "unreadable response from " + instances[i];
+                attemptNotes.push(shortHost(instances[i]) + ": no reply");
                 attempt(i + 1);
                 return;
               }
@@ -1261,6 +1272,7 @@
                   showSingle(data, sourceUrl);
                 } else {
                   lastProblem = "empty download link from " + instances[i];
+                  attemptNotes.push(shortHost(instances[i]) + ": empty link");
                   attempt(i + 1);
                 }
               } else if (data.status === "picker") {
@@ -1270,15 +1282,18 @@
                 var code = data.error && data.error.code ? String(data.error.code) : "";
                 if (!firstErrorCode && code) firstErrorCode = code;
                 if (!code) lastProblem = "unknown service error from " + instances[i];
+                attemptNotes.push(shortHost(instances[i]) + ": " + (code || "service error"));
                 attempt(i + 1);
               } else {
                 lastProblem = "unexpected response from " + instances[i];
+                attemptNotes.push(shortHost(instances[i]) + ": unexpected reply");
                 attempt(i + 1);
               }
             }).catch(function (err) {
               lastProblem = err && err.name === "AbortError"
                 ? "request timed out at " + instances[i]
                 : "network error reaching " + instances[i];
+              attemptNotes.push(shortHost(instances[i]) + ": " + (err && err.name === "AbortError" ? "timed out" : "no connection"));
               attempt(i + 1);
             });
           }
