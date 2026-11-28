@@ -72,7 +72,7 @@
         line-height: 1.45;
       }
       button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-      .wrap { max-width: 660px; margin: 0 auto; padding: 24px 16px 48px; }
+      .wrap { max-width: 660px; margin: 0 auto; padding: 28px 16px 48px; }
 
       h1 {
         font-family: "Archivo", sans-serif;
@@ -122,7 +122,7 @@
         border: 1px solid var(--line);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
-        padding: 20px 18px 18px;
+        padding: 22px 20px 20px;
         overflow: hidden;
       }
       .card::before {
@@ -134,10 +134,10 @@
         font-family: "Archivo", sans-serif; font-weight: 800; font-size: 13px;
         letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 8px;
       }
-      .link-row { display: flex; gap: 8px; }
+      .link-row { display: flex; gap: 10px; }
       .link-row input {
         flex: 1 1 auto; min-width: 0;
-        font-size: 16px; padding: 13px 14px;
+        font-size: 16px; padding: 14px 15px;
         border: 2px solid var(--line); border-radius: 12px;
         background: var(--bg); color: var(--ink);
       }
@@ -200,6 +200,7 @@
         border: none; border-radius: 14px;
         background: var(--grad); color: var(--accent-ink); cursor: pointer;
         box-shadow: var(--glow);
+        transition: filter 0.15s ease;
         display: flex; align-items: center; justify-content: center; gap: 10px;
       }
       .btn-get:hover { filter: brightness(1.06); }
@@ -218,7 +219,7 @@
         display: none; margin-top: 16px; padding: 13px 15px; border-radius: 12px; font-size: 15px;
       }
       .msg.show { display: block; }
-      .msg.error { background: var(--warn-bg); border: 1.5px solid var(--warn-line); color: var(--warn-ink); }
+      .msg.error { background: var(--warn-bg); border: 1.5px solid var(--warn-line); border-left: 4px solid #d97706; color: var(--warn-ink); font-weight: 600; }
       .msg .fallback-btn {
         display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px;
         font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px;
@@ -228,14 +229,29 @@
 
       .result { display: none; margin-top: 18px; }
       .result.show { display: block; }
+      .result-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
       .result-head {
         font-family: "Archivo", sans-serif; font-weight: 800; font-size: 13px;
-        letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); margin: 0 0 8px;
+        letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); margin: 0;
       }
+      .engine-badge {
+        display: none; flex: 0 0 auto;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 11.5px;
+        letter-spacing: 0.07em; text-transform: uppercase;
+        padding: 5px 11px; border-radius: 999px;
+        background: var(--accent-soft); color: var(--accent); border: 1.5px solid var(--line);
+      }
+      .engine-badge.show { display: inline-flex; align-items: center; }
+      .engine-badge.own { background: var(--grad); color: #ffffff; border-color: transparent; box-shadow: var(--glow); }
+      .result-size {
+        display: none; margin: 0 0 12px;
+        font-size: 13.5px; font-weight: 600; color: var(--ink-soft);
+      }
+      .result-size.show { display: block; }
       .filename {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-size: 14px; word-break: break-all;
-        background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px;
+        background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin: 0 0 8px;
       }
       .btn-download {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -243,15 +259,17 @@
         font-family: "Archivo", sans-serif;
         background: var(--grad); color: #ffffff; text-decoration: none; border: none; border-radius: 14px; cursor: pointer;
         box-shadow: var(--glow);
+        transition: filter 0.15s ease, transform 0.15s ease;
       }
       .btn-download:hover { filter: brightness(1.06); }
+      .btn-download:active { transform: translateY(1px); }
       .btn-download .btn-main { font-weight: 900; font-size: 19px; line-height: 1.2; text-align: center; }
       .btn-download .btn-sub {
         font-weight: 700; font-size: 13.5px; line-height: 1.3; letter-spacing: 0.01em;
         opacity: 0.85; text-align: center; white-space: normal; overflow-wrap: break-word; max-width: 100%;
       }
       .btn-download:disabled { opacity: 0.55; cursor: wait; box-shadow: none; }
-      .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+      .btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
       .btn-copy {
         flex: 1; min-height: 48px; min-width: 130px;
         font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px;
@@ -264,7 +282,7 @@
         border: 2px solid var(--line); border-radius: 12px;
         background: var(--surface); color: var(--accent-2); cursor: pointer;
       }
-      .result-meta { display: none; gap: 12px; margin: 0 0 12px; align-items: flex-start; }
+      .result-meta { display: none; gap: 12px; margin: 0 0 14px; align-items: flex-start; }
       .result-meta.show { display: flex; }
       .result-thumb { width: 86px; height: 86px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); flex: 0 0 auto; }
       .result-meta-text { flex: 1; min-width: 0; padding-top: 2px; }
@@ -291,10 +309,10 @@
 
       .dl-progress { display: none; margin-top: 12px; }
       .dl-progress.show { display: block; }
-      .dl-progress-track { height: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-      .dl-progress-fill { height: 100%; width: 0%; background: var(--grad); transition: width 0.15s ease; }
+      .dl-progress-track { height: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+      .dl-progress-fill { height: 100%; width: 0%; background: var(--grad); border-radius: 999px; transition: width 0.25s ease-out; }
       .dl-progress-text { font-size: 13.5px; color: var(--ink-soft); margin-top: 6px; font-weight: 600; }
-      .dl-success { display: none; margin-top: 12px; padding: 11px 13px; border-radius: 12px; background: #e7f6ec; border: 1.5px solid #9fd3ab; color: #14532d; font-weight: 700; font-size: 14.5px; line-height: 1.4; }
+      .dl-success { display: none; margin-top: 12px; padding: 11px 13px; border-radius: 12px; background: #e7f6ec; border: 1.5px solid #9fd3ab; color: #14532d; font-weight: 700; font-size: 14.5px; line-height: 1.4; box-shadow: 0 4px 14px rgba(20, 83, 45, 0.08); }
       .dl-success.show { display: block; }
       @media (prefers-color-scheme: dark) {
         .dl-success { background: #17301f; border-color: #2f6b3e; color: #a7e8b8; }
@@ -442,7 +460,10 @@
         <div class="msg error" id="errorBox" role="alert"></div>
 
         <div class="result" id="resultBox" aria-live="polite">
-          <p class="result-head">✓ Ready to download</p>
+          <div class="result-head-row">
+            <p class="result-head">✓ Ready to download</p>
+            <span class="engine-badge" id="engineBadge"></span>
+          </div>
           <div class="result-meta" id="resultMeta">
             <img class="result-thumb" id="resultThumb" alt="Video thumbnail" />
             <div class="result-meta-text">
@@ -457,6 +478,7 @@
           </div>
           <div id="resultSingle">
             <p class="filename" id="resultFilename"></p>
+            <p class="result-size" id="resultSize"></p>
             <button class="btn-download" id="downloadBtn" type="button"><span class="btn-main">↓ Download</span></button>
             <div class="dl-progress" id="dlProgress" aria-live="polite">
               <div class="dl-progress-track"><div class="dl-progress-fill" id="dlProgressFill"></div></div>
@@ -496,7 +518,7 @@
       <details class="settings">
         <summary>Settings — download engine</summary>
         <div class="settings-body">
-          <p>TikTok links are fetched directly through the TikWM service. Other platforms go through a cobalt-compatible processing service — you can point it at your own instance instead. YouTube links also try the Piped service when cobalt is down. Download links are short-lived, so if an old one stops working, just run the link again.</p>
+          <p>TikTok links are fetched directly through the TikWM service. Other platforms go through our own APNA server first (a cobalt-compatible service on our own VM), then public instances as a fallback — you can point it at a different instance instead. YouTube links also try the Piped service when cobalt is down. Download links are short-lived, so if an old one stops working, just run the link again.</p>
           <label class="field-label" for="apiInput">API instance URL</label>
           <input id="apiInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" />
           <div class="settings-actions">
@@ -517,7 +539,13 @@
       (function () {
         "use strict";
 
-        var DEFAULT_API = "https://co.wuk.sh/";
+        // Our own cobalt server (self-hosted on the VM, reached through a
+        // localhost.run tunnel) is tried FIRST for every non-TikTok download.
+        // The 4 public cobalt instances in COBALT_INSTANCES stay as fallback.
+        // The tunnel URL can rotate one day — it lives in this ONE place
+        // only (DEFAULT_API), so changing it here updates the app everywhere.
+        var DEFAULT_API = "https://5e82fd1d1573fa.app.lhr.life/";
+        var OWN_API_HOST = DEFAULT_API.replace(/^https?:\/\//, "").replace(/\/$/, "");
         var LS_API = "vd_api_url";
         var LS_HISTORY = "vd_history";
         var MAX_HISTORY = 20;
@@ -560,6 +588,8 @@
         var captionBlock = document.getElementById("captionBlock");
         var captionText = document.getElementById("captionText");
         var copyCaptionBtn = document.getElementById("copyCaptionBtn");
+        var engineBadge = document.getElementById("engineBadge");
+        var resultSize = document.getElementById("resultSize");
 
         var selectedQuality = "720";
         var currentDownloadUrl = "";
@@ -712,6 +742,8 @@
           if (dlProgress) dlProgress.classList.remove("show");
           if (dlSuccess) dlSuccess.classList.remove("show");
           if (captionBlock) captionBlock.classList.remove("show");
+          if (engineBadge) engineBadge.classList.remove("show");
+          if (resultSize) resultSize.classList.remove("show");
           currentCaption = "";
         }
 
@@ -725,6 +757,46 @@
         function formatMB(bytes) {
           if (!bytes && bytes !== 0) return "";
           return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+        }
+
+        // Human-readable file size for the result card ("842 KB", "12.34 MB").
+        function formatBytes(bytes) {
+          if (!bytes || bytes <= 0) return "";
+          if (bytes < 1024) return bytes + " B";
+          if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+          if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+          return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+        }
+
+        // File size on the result card: HEAD the direct download URL for
+        // Content-Length. If the HEAD fails (CORS, no length, timeout) the
+        // size line simply stays hidden — the download flow never breaks.
+        function fetchFileSize(fileUrl) {
+          if (resultSize) { resultSize.classList.remove("show"); resultSize.textContent = ""; }
+          if (!fileUrl) return;
+          var controller = ("AbortController" in window) ? new AbortController() : null;
+          var timer = null;
+          try {
+            if (controller) timer = setTimeout(function () { controller.abort(); }, 8000);
+            fetch(fileUrl, { method: "HEAD", signal: controller ? controller.signal : undefined })
+              .then(function (res) {
+                if (timer) clearTimeout(timer);
+                if (!res.ok) return;
+                var len = parseInt(res.headers.get("Content-Length") || "0", 10) || 0;
+                var label = formatBytes(len);
+                if (label && resultSize) {
+                  resultSize.textContent = "File size: " + label;
+                  resultSize.classList.add("show");
+                }
+              })
+              .catch(function () { if (timer) clearTimeout(timer); });
+          } catch (e) { /* size stays hidden — never break the download */ }
+        }
+
+        // Which engine served this download, for the result-card badge.
+        function engineLabelForInstance(base) {
+          var host = String(base || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+          return host === OWN_API_HOST ? "APNA server" : "cobalt";
         }
 
         // Direct in-app download: fetch -> stream to Blob with progress ->
@@ -999,8 +1071,19 @@
           getBtnText.textContent = on ? "Fetching your video…" : "Get Download";
         }
 
-        function showSingle(data, sourceUrl) {
+        function showSingle(data, sourceUrl, engine) {
           currentDownloadUrl = data.url;
+          if (engineBadge) {
+            if (engine) {
+              engineBadge.textContent = engine;
+              engineBadge.classList.toggle("own", engine === "APNA server");
+              engineBadge.classList.add("show");
+            } else {
+              engineBadge.classList.remove("show");
+              engineBadge.textContent = "";
+            }
+          }
+          fetchFileSize(data.url);
           resultSingle.style.display = "";
           pickerList.innerHTML = "";
           if (pickerActions) pickerActions.style.display = "none";
@@ -1167,7 +1250,7 @@
                 return;
               }
               var metaA = tikwmMeta(d);
-              showSingle({ url: murl, filename: tikwmFilename(d, "mp3"), thumbnail: metaA.thumbnail, title: metaA.title, author: metaA.author }, sourceUrl);
+              showSingle({ url: murl, filename: tikwmFilename(d, "mp3"), thumbnail: metaA.thumbnail, title: metaA.title, author: metaA.author }, sourceUrl, "TikWM");
             } else {
               // Every video quality uses data.play — the no-watermark file.
               var vurl = d.play || d.hdplay || "";
@@ -1176,7 +1259,7 @@
                 return;
               }
               var metaV = tikwmMeta(d);
-              showSingle({ url: vurl, filename: tikwmFilename(d, "mp4"), thumbnail: metaV.thumbnail, title: metaV.title, author: metaV.author }, sourceUrl);
+              showSingle({ url: vurl, filename: tikwmFilename(d, "mp4"), thumbnail: metaV.thumbnail, title: metaV.title, author: metaV.author }, sourceUrl, "TikWM");
             }
           }).catch(function (err) {
             if (timer) clearTimeout(timer);
@@ -1190,10 +1273,12 @@
         }
 
         /* ---------- Other platforms via cobalt (POST), several instances ---------- */
-        // Order matters: co.wuk.sh is cobalt's documented free API instance
-        // for personal projects and the only public one that handles YouTube
-        // without a sign-in. api.cobalt.tools is LAST: it now demands a
-        // sign-in (error.api.auth.jwt.missing) and has YouTube disabled.
+        // These public instances are the FALLBACK, tried after our own server
+        // (DEFAULT_API, first in cobaltInstanceList()). Order matters here:
+        // co.wuk.sh is cobalt's documented free API instance for personal
+        // projects and the only public one that handles YouTube without a
+        // sign-in. api.cobalt.tools is LAST: it now demands a sign-in
+        // (error.api.auth.jwt.missing) and has YouTube disabled.
         var COBALT_INSTANCES = [
           "https://co.wuk.sh/",
           "https://cobalt.api.timelessnesses.me/",
@@ -1285,13 +1370,13 @@
                 var audio = audios[0];
                 if (!audio) { notes.push(host + ": no audio stream"); attemptPiped(i + 1); return; }
                 setLoading(false);
-                showSingle({ url: audio.url, title: data.title || "", author: data.uploader || "", thumbnail: data.thumbnailUrl || "", filename: cleanFilename(data.title, ".m4a") }, sourceUrl);
+                showSingle({ url: audio.url, title: data.title || "", author: data.uploader || "", thumbnail: data.thumbnailUrl || "", filename: cleanFilename(data.title, ".m4a") }, sourceUrl, "Piped");
                 return;
               }
               var stream = pipedPickStream(data.videoStreams || [], selectedQuality);
               if (!stream) { notes.push(host + ": no playable stream"); attemptPiped(i + 1); return; }
               setLoading(false);
-              showSingle({ url: stream.url, title: data.title || "", author: data.uploader || "", thumbnail: data.thumbnailUrl || "", filename: cleanFilename(data.title, ".mp4") }, sourceUrl);
+              showSingle({ url: stream.url, title: data.title || "", author: data.uploader || "", thumbnail: data.thumbnailUrl || "", filename: cleanFilename(data.title, ".mp4") }, sourceUrl, "Piped");
             }).catch(function (err) {
               if (timer) clearTimeout(timer);
               notes.push(host + ": " + (timedOut ? "timed out" : "no connection"));
@@ -1308,7 +1393,7 @@
             var m = friendlyError(firstErrorCode);
             showError(m + detail, sourceUrl);
           } else {
-            showError("Couldn't reach the download service on any instance (tried " + COBALT_INSTANCES.length + ")." + detail + " Connection check karo — ya app ki file (video-downloader.html) Chrome mein khol ke wahan try karo.", sourceUrl);
+            showError("Couldn't reach the download service on any instance." + detail + " Connection check karo — ya app ki file (video-downloader.html) Chrome mein khol ke wahan try karo.", sourceUrl);
           }
         }
 
@@ -1379,7 +1464,7 @@
               if (data.status === "tunnel" || data.status === "redirect") {
                 if (data.url) {
                   setLoading(false);
-                  showSingle(data, sourceUrl);
+                  showSingle(data, sourceUrl, engineLabelForInstance(instances[i]));
                 } else {
                   lastProblem = "empty download link from " + instances[i];
                   attemptNotes.push(shortHost(instances[i]) + ": empty link");
