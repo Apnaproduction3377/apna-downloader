@@ -26,7 +26,11 @@
 #                             password when none is given separately)
 #   3. Actions tab -> "Build APK" -> Run workflow. The signed APK
 #      (app-release.apk) and AAB (app-release.aab, for Play Store) appear
-#      as downloadable artifacts when the run finishes green.
+#      as downloadable artifacts when the run finishes green, AND the
+#      workflow publishes them as assets on the v1.0.0 GitHub Release
+#      (the release step needs the job's `permissions: contents: write`).
+#      NOTE: if a v1.0.0 release draft already exists in the repo, delete
+#      it first — the workflow creates a fresh published release.
 #   4. If the run fails on the key password, that one secret is the value
 #      to re-check; everything else in the workflow is standard Capacitor 8.
 #
@@ -49,6 +53,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -135,3 +141,12 @@ jobs:
         with:
           name: apna-downloader-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Publish v1.0.0 release with APK and AAB
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: APNA Downloader v1.0.0
+          files: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
