@@ -1411,6 +1411,56 @@
           });
         }
 
+        /* ---------- YouTube audio: Invidious API (no server, no card) ---------- */
+        // Tried FIRST for YouTube audio only, before cobalt. This instance
+        // returns instance-proxied adaptiveFormats with CORS *, and its
+        // URLs are fetchable straight from the browser. It has NO combined
+        // video+audio streams, so video qualities never use it.
+        var INVIDIOUS_API = "https://yt.chocolatemoo53.com";
+
+        function fetchViaInvidious(sourceUrl, onFail) {
+          var videoId = youtubeVideoId(sourceUrl);
+          if (!videoId) { onFail(); return; }
+          var controller = ("AbortController" in window) ? new AbortController() : null;
+          var timer = controller ? setTimeout(function () { controller.abort(); }, 25000) : null;
+          fetch(INVIDIOUS_API + "/api/v1/videos/" + videoId + "?local=true", {
+            headers: { "Accept": "application/json" },
+            signal: controller ? controller.signal : undefined
+          }).then(function (res) {
+            if (timer) clearTimeout(timer);
+            return res.json().catch(function () { return null; });
+          }).then(function (data) {
+            if (!data || typeof data !== "object" || data.error) { onFail(); return; }
+            var formats = (data.adaptiveFormats || []).filter(function (f) {
+              return f && f.url && String(f.type || "").indexOf("audio/") === 0;
+            });
+            if (!formats.length) { onFail(); return; }
+            // itag 140 (aac/m4a) is the most compatible audio format.
+            var best = null;
+            for (var i = 0; i < formats.length; i++) {
+              if (String(formats[i].itag) === "140") { best = formats[i]; break; }
+            }
+            if (!best) {
+              formats.sort(function (a, b) { return (b.bitrate || 0) - (a.bitrate || 0); });
+              best = formats[0];
+            }
+            var ext = String(best.type || "").indexOf("audio/mp4") === 0 ? ".m4a" : ".webm";
+            var thumb = "";
+            if (data.videoThumbnails && data.videoThumbnails.length) {
+              var bestThumb = data.videoThumbnails[0];
+              for (var t = 1; t < data.videoThumbnails.length; t++) {
+                if ((data.videoThumbnails[t].width || 0) > (bestThumb.width || 0)) bestThumb = data.videoThumbnails[t];
+              }
+              thumb = bestThumb.url || "";
+            }
+            setLoading(false);
+            showSingle({ url: best.url, title: data.title || "", author: data.author || "", thumbnail: thumb, filename: cleanFilename(data.title, ext) }, sourceUrl, "Invidious");
+          }).catch(function () {
+            if (timer) clearTimeout(timer);
+            onFail();
+          });
+        }
+
         function fetchViaCobalt(sourceUrl) {
           var body = { url: sourceUrl };
           if (selectedQuality === "audio") {
@@ -1528,6 +1578,11 @@
           hideResult();
           setLoading(true);
           if (currentPlatform && currentPlatform.id === "tiktok") fetchViaTikWM(sourceUrl);
+          else if (selectedQuality === "audio" && currentPlatform && currentPlatform.id === "youtube" && youtubeVideoId(sourceUrl)) {
+            // YouTube audio first tries Invidious (no server needed); on
+            // any failure it falls through to the cobalt chain unchanged.
+            fetchViaInvidious(sourceUrl, function () { fetchViaCobalt(sourceUrl); });
+          }
           else fetchViaCobalt(sourceUrl);
         });
 
